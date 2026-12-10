@@ -153,7 +153,7 @@ Made while writing the Sprint 2 and Sprint 3 contracts; each is stated in the co
 | D-17 | Closing a queue only blocks new joins; entries inside stay and can be served, cancelled or marked no-show. The console keeps the selected queue in the URL (`?queue=<id>`). | FR-15, FR-16, BR-10, Lab 6 #55 | F-10 |
 | D-18 | The public display screen is a page `/display/:queueId` that polls the F-07 API every 10 s. It shows only the F-07 fields. | FR-17, BR-08 | F-11 |
 | D-19 | A service summary day is a calendar day in Asia/Bangkok (UTC+07:00), end exclusive. Average waiting time is the mean of (called time minus join time) over entries called that day, in whole seconds. | FR-20 | F-13 |
-| D-20 | Priority policy (Q-04, decided by the team, the TA was not asked): operator-marked priority, priority first, at most 3 priority calls in a row. | FR-19, BR-14 | F-12a |
+| D-20 | Priority policy (Q-04, decided by the team, the TA was not asked): operator-marked priority, priority first, at most 3 priority calls in a row. | FR-19, BR-14 | F-12b |
 | D-21 | Counters (built in F-12a): BR-05 is enforced per counter by a partial unique index; `QUEUE_BUSY` is replaced by `COUNTER_BUSY`; the second seeded counter is on Student Affairs. | FR-18, BR-05 | F-12 (planned) |
 | D-22 | Waiting limit (CR-01): `Queue.maxWaiting` nullable with a database check 1..200; the join checks it after the insert under the same queue-row lock (D-12), so concurrent joins never exceed it and a refused join rolls back its number; set through the existing F-10 PATCH. | FR-04, FR-05, FR-15, BR-15 | `docs/maintenance/cr-01-queue-capacity.md` |
 
@@ -186,8 +186,8 @@ Made while writing the Sprint 2 and Sprint 3 contracts; each is stated in the co
 | Delivered in Sprint 2 | FR-12 (screen), FR-13..FR-17, BR-04 (Sprint 2 transitions), BR-12, BR-13 |
 | Delivered in Lab 5 | NFR-09, NFR-06 (redeployment part) |
 | Delivered early from Sprint 3 | FR-20 (service summaries API; the summary screen is planned) |
-| Built in F-12a (Final Delivery, tests pass on the feature branch; final version pending the release) | FR-18, BR-05 (per counter) |
-| Planned (Sprint 3, contract written) | FR-19, BR-14, NFR-10, NFR-11, and the hardening items in `docs/sprints/sprint-3/hardening.md` |
+| Built in F-12a and F-12b (Final Delivery, tests pass on the feature branches; final version pending the release) | FR-18, FR-19, BR-05 (per counter), BR-14 |
+| Planned (Sprint 3, contract written) | NFR-10, NFR-11, and the hardening items in `docs/sprints/sprint-3/hardening.md` |
 | Changed by Lab 7 CR-01 (approved 26 Nov 2026; planned until the CR-01 code PR merges) | FR-04, FR-05, FR-12, FR-15 (revised text), BR-15 (new) |
 | Partial (its own status, not repeated above) | NFR-08: the end-to-end checks pass; the manual loading-state check is not yet recorded |
 

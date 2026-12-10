@@ -55,6 +55,7 @@ export default function MyTicket() {
             <div>
               <h2>{t.queueName}</h2>
               <p className="ticket-number">Ticket #{t.number}</p>
+              {t.status === "WAITING" && t.priority === "PRIORITY" && <p className="priority-badge">Priority</p>}
               {t.status === "WAITING" && t.peopleAhead !== null && <p className="muted">People ahead: {t.peopleAhead}</p>}
             </div>
             <StatusBadge status={t.status} />

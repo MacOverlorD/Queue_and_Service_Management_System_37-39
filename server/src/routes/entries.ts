@@ -84,6 +84,7 @@ export function entriesRouter(prisma: PrismaClient): Router {
           status: r.status,
           customerName: r.customer.name,
           counterName: r.counter?.name ?? null,
+          priority: r.priority,
           createdAt: r.createdAt.toISOString(),
         })),
       });

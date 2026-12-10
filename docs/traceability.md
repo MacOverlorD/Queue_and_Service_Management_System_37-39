@@ -42,7 +42,7 @@ The Prisma error text printed during the server run is the expected 500 of the t
 | FR-16 | F-10 | 2 | AC-F10-07, AC-F10-09 | TEST-F10-07, TEST-F10-09 | e2e/queue-control.spec.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | FR-17 | F-11 | 2 | AC-F11-01..AC-F11-06 | TEST-F11-01, TEST-F11-02, TEST-F11-03, TEST-F11-04, TEST-F11-05, TEST-F11-06 | e2e/display.spec.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | FR-18 | F-12 | 3 | AC-F12-01..AC-F12-06, AC-F12-11, AC-F12-12 | TEST-F12-01, TEST-F12-02, TEST-F12-03, TEST-F12-04, TEST-F12-05, TEST-F12-06, TEST-F12-11, TEST-F12-12 | none yet | Planned | - |
-| FR-19 | F-12 | 3 | AC-F12-07..AC-F12-10, AC-F12-12 | TEST-F12-07, TEST-F12-08, TEST-F12-09, TEST-F12-10, TEST-F12-12 | none yet | Planned | - |
+| FR-19 | F-12 | 3 | AC-F12-07..AC-F12-10, AC-F12-12 | TEST-F12-07, TEST-F12-08, TEST-F12-09, TEST-F12-10, TEST-F12-12 | api/priority.test.ts, unit/priority.test.ts, e2e/counters.spec.ts | Pass on F-12b GREEN commit (see contract section 8; server 176 passed, browser 27 passed); final version pending the release | - |
 | FR-20 | F-13 | 3 | AC-F13-01..AC-F13-07 | TEST-F13-01, TEST-F13-02, TEST-F13-03, TEST-F13-04, TEST-F13-05, TEST-F13-06, TEST-F13-07, TEST-F13-08 | api/summary.test.ts, unit/summary.test.ts | Pass (API; summary screen planned) | v0.2.0-rc1 (`354f72d`) |
 
 ## 3. Business rules
@@ -62,7 +62,7 @@ The Prisma error text printed during the server run is the expected 500 of the t
 | BR-11 final statuses are final; rejoin allowed after | F-06, F-04, F-09 | 1, 2 | AC-F06-07, AC-F04-04, AC-F09-09 | TEST-F06-07, TEST-F04-04, TEST-F09-10 | api/serve.test.ts, api/join-queue.test.ts, api/cancelNoShow.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-12 cancel by owner while waiting | F-09 | 2 | AC-F09-02, AC-F09-03, AC-F09-04 | TEST-F09-03, TEST-F09-04, TEST-F09-05 | api/cancelNoShow.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-13 no-show only on called, assigned operator | F-09 | 2 | AC-F09-05..AC-F09-07 | TEST-F09-06, TEST-F09-07, TEST-F09-08 | api/cancelNoShow.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
-| BR-14 priority policy | F-12 | 3 | AC-F12-07..AC-F12-10 | TEST-F12-07, TEST-F12-08, TEST-F12-09, TEST-F12-10 | none yet | Planned | - |
+| BR-14 priority policy | F-12 | 3 | AC-F12-07..AC-F12-10 | TEST-F12-07, TEST-F12-08, TEST-F12-09, TEST-F12-10 | api/priority.test.ts, unit/priority.test.ts | Pass on F-12b GREEN commit (server 176 passed); final version pending the release | - |
 
 ## 4. Non-functional requirements
 
@@ -212,7 +212,7 @@ Uncovered requirements and the planned final verification:
 | Item | Why not covered now | Planned final verification | Owner, target |
 |---|---|---|---|
 | FR-18, BR-05 per counter | F-12a built; final version pending the release | TEST-F12-01..06, TEST-F12-11 re-run on `v1.0.0` | MacOverlorD, 10 Dec |
-| FR-19, BR-14 | F-12b not built | TEST-F12-07..10, TEST-F12-12 | MacOverlorD, 8 Dec |
+| FR-19, BR-14 | F-12b built; final version pending the release | TEST-F12-07..10, TEST-F12-12 re-run on `v1.0.0` | MacOverlorD, 10 Dec |
 | FR-20 summary screen | Only the API (F-13) is built | A summary panel on the console, with an e2e test | TauForge, 3 Dec |
 | NFR-10 performance | Not measured | `perf-check.ts` locally and on the deployed service (TEST-H06-01, TEST-H06-02) | TauForge, 9 Dec |
 | NFR-11 coverage | Coverage percentage never measured | Coverage gate in CI (TEST-H05-01) | TauForge, 9 Dec |
