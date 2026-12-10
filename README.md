@@ -11,17 +11,17 @@ CPE 334 group project, Theme 9. A service counter manages a waiting line: custom
 
 ## Status
 
-Sprint 1 is complete and under release review (Project Deliverable 1, due 8 Nov 2026): authentication, role and queue authorization, joining a queue, ticket and queue views, the operator serve workflow, the public display API, and the customer and operator screens. Known gaps are listed in [`docs/sprints/sprint-1/known-gaps.md`](docs/sprints/sprint-1/known-gaps.md).
+Final release `v1.0.0`: every feature is delivered, including counters and priority, service summaries, the waiting limit and the security hardening. Open items: the manual loading-state check (G-05) and performance on the deployed service, which is measured for reads only. See [`docs/traceability.md`](docs/traceability.md) and [`docs/change-register.md`](docs/change-register.md).
 
-## Planned stack
+## Stack
 
-React + TypeScript + Vite (client), Node.js + Express + TypeScript (API), Prisma + PostgreSQL (database). See `docs/system-sds.md` once written.
+React + TypeScript + Vite (client), Node.js + Express + TypeScript (API), Prisma + PostgreSQL (database). See [`docs/system-sds.md`](docs/system-sds.md).
 
 ## Documents
 
 - Team plan and working rules: [`CLAUDE.md`](CLAUDE.md)
 - Deliverable 1 plan: [`docs/superpowers/plans/2026-11-05-deliverable-1-plan.md`](docs/superpowers/plans/2026-11-05-deliverable-1-plan.md)
-- Planned: `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, `docs/system-sds.md`, `docs/sprints/`
+- Requirements and design: `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, `docs/system-sds.md`, `docs/change-register.md`, `docs/sprints/`, `docs/maintenance/`
 
 ## Prerequisites
 
@@ -81,7 +81,17 @@ npm run dev:client    # http://localhost:5173
 npm test               # Vitest against the queue_test database (migrates it, then resets and reseeds per test file)
 npm run build:server
 npm run build:client
+npm --prefix server run test:coverage   # fails below 80% line coverage
 ```
+
+Checks against a running service (no credentials are printed):
+
+```bash
+BASE_URL=http://localhost:3000 SEED_PASSWORD=... bash server/scripts/access-check.sh   # run on freshly seeded data
+(cd server && DATABASE_URL=<test database> npx tsx scripts/perf-check.ts)             # p95 with 200 active entries
+```
+
+Optional settings are listed in `.env.example`: `LOGIN_MAX_ATTEMPTS` and `LOGIN_WINDOW_MINUTES` (login rate limit), `CLIENT_ORIGIN` (production CORS is off without it) and `APP_VERSION` (shown by `/api/health`).
 
 Tests never touch the development database: the test helper refuses to wipe any database whose name does not contain `test`.
 
@@ -103,5 +113,5 @@ The partial unique index `QueueEntry_one_active_per_customer_queue` (one active 
 ## Branches
 
 - `main`: released baseline, changed only by a reviewed release PR.
-- `sprint1-staging`: Sprint 1 integration branch, target of feature PRs.
-- `feature/F-0X-name`, `fix/name`: work branches cut from `sprint1-staging`.
+- `sprint1-staging` .. `sprint3-staging`: integration branches, targets of feature PRs.
+- `feature/F-0X-name`, `fix/name`: work branches cut from the current staging branch.

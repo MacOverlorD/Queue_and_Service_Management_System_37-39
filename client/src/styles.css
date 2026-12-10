@@ -112,3 +112,11 @@ form button { margin-top: var(--space); width: 100%; }
 .limit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .limit-input { width: 6rem; max-width: 100%; }
 .display-full { font-weight: 700; margin: 4px 0 0; }
+
+/* F-13: daily summary figures. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin: 0; }
+.figures div { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.figures dd { margin: 4px 0 0; font-size: 1.4rem; font-weight: 700; }
+
+/* F-12b: priority marker. */
+.priority-badge { font-weight: 700; margin: 4px 0 0; }

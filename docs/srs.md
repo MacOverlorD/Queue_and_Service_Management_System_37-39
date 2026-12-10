@@ -4,9 +4,9 @@
 |---|---|
 | Course | CPE 334, Group Project, Theme 9 |
 | Team | Rattathamnoon Buranapattana (67070501037, TauForge), Lappawat Laohasoot (67070501039, MacOverlorD) |
-| Version | 0.4 (Lab 7 change CR-01 over the Deliverable 2 baseline 0.3; Sprint 1 baseline was 0.1) |
-| Date | 26 Nov 2026 |
-| Status | Current for release candidate `v0.2.0-rc1`. Sprint 1 and Sprint 2 requirements are delivered; Sprint 3 requirements are partly delivered (FR-20) or planned (section 11). |
+| Version | 1.0 (Final Delivery) |
+| Date | 10 Dec 2026 |
+| Status | Current for release `v1.0.0`. Every functional requirement and business rule is delivered; two non-functional requirements are partly verified (section 11). |
 
 ## 1. Stakeholder problem and context
 
@@ -85,7 +85,7 @@ Sprint column shows where the requirement is first delivered and verified. Detai
 | BR-02 | Ticket numbers are unique within a queue, increase by one per join, and are never reused, including under concurrent joins. | 1 |
 | BR-03 | "Call next" always selects the waiting entry with the lowest ticket number. An operator cannot call a specific entry out of order. | 1 |
 | BR-04 | Only these transitions are allowed: `waiting -> called`, `called -> serving`, `serving -> completed`. Sprint 2 adds `waiting -> cancelled` and `called -> no_show`. Any other transition is rejected and the entry is unchanged. | 1 (2) |
-| BR-05 | A queue may have at most one entry in `called` or `serving` at a time. Calling next while one exists is rejected. (Replaced per counter in Sprint 3.) | 1 |
+| BR-05 | A counter may have at most one entry in `called` or `serving` at a time; a queue with several counters may have one per counter. Calling next to a busy counter is rejected (`COUNTER_BUSY`) and PostgreSQL enforces it with a partial unique index. (Sprint 1 and 2: one per queue. Revised per counter by F-12a.) | 1 |
 | BR-06 | An operator may view and act only on queues assigned to them. | 1 |
 | BR-07 | A customer may view only their own entries. Another customer's entry is not returned. | 1 |
 | BR-08 | The public display never returns customer names, emails or ids. | 1 |
@@ -134,7 +134,7 @@ Recorded in `CLAUDE.md` section 3 and repeated here as the requirement baseline.
 | D-05 | One active entry per customer per queue. | BR-01 |
 | D-06 | Status flow `waiting -> called -> serving -> completed`; cancel and no-show in Sprint 2. | BR-04 |
 | D-07 | Call next takes the head of the line only. | BR-03 |
-| D-08 | One called or serving entry per queue (single counter) until Sprint 3. Retired by F-12 (planned): one per counter. | BR-05 |
+| D-08 | One called or serving entry per queue (single counter) until Sprint 3. **Retired by F-12a**: one per counter (BR-05). | BR-05 |
 | D-09 | Ticket numbers per queue, atomic, never reused. | BR-02 |
 | D-10 | bcrypt hashes, DB-stored session, httpOnly cookie, 8 h expiry, logout deletes session. | FR-01..03, NFR-02, NFR-05 |
 | D-11 | Public display shows queue name, current number, waiting count only. | FR-12, BR-08 |
@@ -153,8 +153,8 @@ Made while writing the Sprint 2 and Sprint 3 contracts; each is stated in the co
 | D-17 | Closing a queue only blocks new joins; entries inside stay and can be served, cancelled or marked no-show. The console keeps the selected queue in the URL (`?queue=<id>`). | FR-15, FR-16, BR-10, Lab 6 #55 | F-10 |
 | D-18 | The public display screen is a page `/display/:queueId` that polls the F-07 API every 10 s. It shows only the F-07 fields. | FR-17, BR-08 | F-11 |
 | D-19 | A service summary day is a calendar day in Asia/Bangkok (UTC+07:00), end exclusive. Average waiting time is the mean of (called time minus join time) over entries called that day, in whole seconds. | FR-20 | F-13 |
-| D-20 | Priority policy (Q-04, decided by the team, the TA was not asked): operator-marked priority, priority first, at most 3 priority calls in a row. | FR-19, BR-14 | F-12 (planned) |
-| D-21 | Counters (planned): BR-05 is enforced per counter by a partial unique index; `QUEUE_BUSY` is replaced by `COUNTER_BUSY`; the second seeded counter is on Student Affairs. | FR-18, BR-05 | F-12 (planned) |
+| D-20 | Priority policy (Q-04, decided by the team, the TA was not asked): operator-marked priority, priority first, at most 3 priority calls in a row. | FR-19, BR-14 | F-12b |
+| D-21 | Counters (built in F-12a): BR-05 is enforced per counter by a partial unique index; `QUEUE_BUSY` is replaced by `COUNTER_BUSY`; the second seeded counter is on Student Affairs. | FR-18, BR-05 | F-12 (planned) |
 | D-22 | Waiting limit (CR-01): `Queue.maxWaiting` nullable with a database check 1..200; the join checks it after the insert under the same queue-row lock (D-12), so concurrent joins never exceed it and a refused join rolls back its number; set through the existing F-10 PATCH. | FR-04, FR-05, FR-15, BR-15 | `docs/maintenance/cr-01-queue-capacity.md` |
 
 ## 9. Open questions
@@ -176,17 +176,11 @@ Made while writing the Sprint 2 and Sprint 3 contracts; each is stated in the co
 | 0.3 | 25 Nov 2026 | Deliverable 2 baseline: status of every requirement (section 11), decisions D-15..D-21, Q-01, Q-03 and Q-05 settled, D-08 marked for retirement. Requirement text unchanged except BR-14 (0.2). | TauForge |
 | 0.4 | 26 Nov 2026 | Lab 7 change request CR-01 (#82): FR-04, FR-05, FR-12 and FR-15 revised, BR-15 and D-22 added; section 11 row added. Written and reviewed before the code change. | TauForge |
 
-## 11. Requirement status at Deliverable 2 (release candidate `v0.2.0-rc1`)
+## 11. Requirement status at Final Delivery (`v1.0.0`)
 
-"Delivered" means implemented on `main` at the tag and verified by executed tests (results in `docs/traceability.md`). "Planned" means a contract exists but no code or test has run.
+"Delivered" means implemented and verified by executed tests or a recorded measurement (results in `docs/traceability.md`).
 
 | Status | Requirements |
 |---|---|
-| Delivered in Sprint 1 | FR-01..FR-12 (FR-12 as the API), BR-01..BR-11 (BR-05 per queue), NFR-01..NFR-07 |
-| Delivered in Sprint 2 | FR-12 (screen), FR-13..FR-17, BR-04 (Sprint 2 transitions), BR-12, BR-13 |
-| Delivered in Lab 5 | NFR-09, NFR-06 (redeployment part) |
-| Delivered early from Sprint 3 | FR-20 (service summaries API; the summary screen is planned) |
-| Planned (Sprint 3, contract written) | FR-18, FR-19, BR-05 (per counter), BR-14, NFR-10, NFR-11, and the hardening items in `docs/sprints/sprint-3/hardening.md` |
-| Changed by Lab 7 CR-01 (approved 26 Nov 2026; planned until the CR-01 code PR merges) | FR-04, FR-05, FR-12, FR-15 (revised text), BR-15 (new) |
-| Partial (its own status, not repeated above) | NFR-08: the end-to-end checks pass; the manual loading-state check is not yet recorded |
-
+| Delivered | FR-01..FR-20, BR-01..BR-15, NFR-01..NFR-07, NFR-09, NFR-11 |
+| Partly verified | NFR-08 (the manual loading-state check is not recorded), NFR-10 (measured locally; the deployed run measures reads only) |

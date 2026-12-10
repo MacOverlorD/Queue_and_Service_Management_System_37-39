@@ -11,19 +11,27 @@ import { displayRouter } from "./routes/display";
 import { serveRouter } from "./routes/serve";
 import { summaryRouter } from "./routes/summary";
 import { sendError } from "./http/errors";
+import { securityHeaders } from "./middleware/securityHeaders";
 
 // Production: one container serves the API and the built client. cwd is server/ in dev, tests and the image.
 const DEFAULT_CLIENT_DIST = path.resolve(process.cwd(), "../client/dist");
 
 export function createApp(prisma: PrismaClient, clientDist: string = DEFAULT_CLIENT_DIST): Express {
   const app = express();
-  app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173", credentials: true }));
+  const production = process.env.NODE_ENV === "production";
+  // Cloud Run is one proxy hop; without this req.ip is the Google front end for every user (H-03).
+  if (production || process.env.NODE_ENV === "test") app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use(securityHeaders(production));
+  // H-02 (Lab 6 #57): in production there is no cross-origin access unless CLIENT_ORIGIN is set.
+  const origin = process.env.CLIENT_ORIGIN || (production ? undefined : "http://localhost:5173");
+  if (origin) app.use(cors({ origin, credentials: true }));
   app.use(express.json());
 
   app.get("/api/health", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: "ok", db: "up" });
+      res.json({ status: "ok", db: "up", version: process.env.APP_VERSION ?? "dev" });
     } catch {
       res.status(503).json({ error: { code: "DB_UNAVAILABLE", message: "Database is not reachable." } });
     }

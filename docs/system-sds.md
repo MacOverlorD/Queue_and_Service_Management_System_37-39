@@ -2,13 +2,13 @@
 
 Queue and Service Management System, CPE 334 Theme 9.
 Author: MacOverlorD (Lappawat Laohasoot), updated for Deliverable 2 by TauForge (Rattathamnoon Buranapattana). Reviewer: the other student for each change.
-Version 0.4, 26 Nov 2026 (`v0.2.0` plus the Lab 7 change CR-01, *planned* until its code PR merges; contract `docs/maintenance/cr-01-queue-capacity.md`). Requirement IDs (FR, BR, NFR) refer to `docs/srs.md`; feature IDs to `docs/features.md`; decisions D-01 to D-14 to `CLAUDE.md` and D-15 to D-21 to `docs/srs.md` section 8.1.
+Version 1.0, 10 Dec 2026 (Final Delivery, `v1.0.0`). Requirement IDs (FR, BR, NFR) refer to `docs/srs.md`; feature IDs to `docs/features.md`; decisions D-01 to D-14 to `CLAUDE.md` and D-15 to D-21 to `docs/srs.md` section 8.1.
 
-**Status legend used in this document:** parts marked *(delivered)* are implemented on `main` at `v0.2.0-rc1`; parts marked *(planned)* are designed in a contract but not built (F-12 counters and priority, Sprint 3 hardening).
+**Status:** everything described here is implemented in `v1.0.0`.
 
 ## 1. Purpose and scope
 
-This document defines the architecture, data model, UI and API conventions, access control, configuration and planned deployment for the whole product. Feature-level details (exact request and response fields, AC, tests) live in the feature contracts under `docs/sprints/sprint-1/`, `sprint-2/` and `sprint-3/`. Where a contract is more specific, the contract wins and this document is updated in the same PR.
+This document defines the architecture, data model, UI and API conventions, access control, configuration and deployment for the whole product. Feature-level details (exact request and response fields, AC, tests) live in the feature contracts under `docs/sprints/sprint-1/`, `sprint-2/` and `sprint-3/`. Where a contract is more specific, the contract wins and this document is updated in the same PR.
 
 ## 2. Architecture and stack
 
@@ -43,13 +43,13 @@ flowchart LR
 | One active entry per customer per queue, BR-01 (409) | join service (F-04) | partial unique index (D-13) |
 | Unique, increasing ticket numbers, BR-02, NFR-03 | join transaction (F-04, D-12) | `@@unique([queueId, number])` |
 | Closed queue rejects joins, BR-10 (409) | join service (F-04) | `Queue.isOpen` in the same `UPDATE` |
-| Full queue rejects joins, BR-15 (409 `QUEUE_FULL`, CR-01 *planned*) | join service (F-04): count of `WAITING` after the insert, rollback when over the limit | queue-row lock from the join `UPDATE`; check constraint 1..200 on `Queue.maxWaiting` |
+| Full queue rejects joins, BR-15 (409 `QUEUE_FULL`, CR-01) | join service (F-04): count of `WAITING` after the insert, rollback when over the limit | queue-row lock from the join `UPDATE`; check constraint 1..200 on `Queue.maxWaiting` |
 | Head of line only, BR-03 | call-next service (F-06, D-07) | row lock on `Queue` |
 | Allowed transitions only, BR-04, BR-11 (409) | conditional update on current status (F-06) | `UPDATE ... WHERE status = <expected>` |
-| One called or serving entry per queue, BR-05 (409) | call-next service (F-06, D-08) | row lock on `Queue` (per counter by a partial unique index in F-12, *planned*) |
+| One called or serving entry per queue, BR-05 (409) | call-next service (F-06, D-08) | row lock on `Queue` (per counter, with a partial unique index, F-12) |
 | Cancel only by the owner and only while waiting, BR-12 (404 / 409) | cancel service (F-09): lookup by `id` and `customerId`, conditional update | row lock on `Queue`, `UPDATE ... WHERE status = 'WAITING'` |
 | No-show only on a called entry by an assigned operator, BR-13 (403 / 409) | `transition` with action `noShow` behind `operatorOnEntryParam` (F-09) | `UPDATE ... WHERE status = 'CALLED'` |
-| Open and close only by an assigned operator, BR-09, BR-10 (403 / 400) | `PATCH /api/queues/:id` behind `operatorOnQueueParam`, body exactly `{ isOpen }`, or `{ maxWaiting }` for the limit (F-10, CR-01 *planned*) | `Queue.isOpen`, `Queue.maxWaiting` |
+| Open and close only by an assigned operator, BR-09, BR-10 (403 / 400) | `PATCH /api/queues/:id` behind `operatorOnQueueParam`, body exactly `{ isOpen }`, or `{ maxWaiting }` for the limit (F-10, CR-01) | `Queue.isOpen`, `Queue.maxWaiting` |
 | Summary only for an assigned operator, day window in Bangkok time, D-19 (403 / 400) | summary service (F-13) reads `EntryEvent` | `EntryEvent.at`, `toStatus` |
 | Public display has no private data, BR-08 | display service selects only safe fields (F-07) | none |
 
@@ -83,14 +83,14 @@ Field names follow the F-01 contract.
 |---|---|---|
 | `User` | `id`, `name`, `email`, `passwordHash`, `role` (`CUSTOMER` / `OPERATOR`) | `email` unique. `passwordHash` is bcrypt (cost 10 or more) and is never returned by the API (NFR-02). |
 | `Session` | `id`, `userId`, `expiresAt` | `id` is a random 32-byte token (base64url). FK to `User` with cascade delete. Deleted on logout; an expired row is treated as absent and deleted when seen. |
-| `Queue` | `id`, `name`, `serviceName`, `lastNumber` (default 0), `isOpen` (default true), `maxWaiting` (nullable, CR-01 *planned*) | `name` unique. `lastNumber` is the last ticket number handed out (SRS Q-02, resolved in the F-04 contract). `maxWaiting` is the waiting limit (BR-15): null means none, otherwise 1..200 by a database check; added by an additive migration, existing queues stay null. |
+| `Queue` | `id`, `name`, `serviceName`, `lastNumber` (default 0), `isOpen` (default true), `maxWaiting` (nullable, CR-01) | `name` unique. `lastNumber` is the last ticket number handed out (SRS Q-02, resolved in the F-04 contract). `maxWaiting` is the waiting limit (BR-15): null means none, otherwise 1..200 by a database check; added by an additive migration, existing queues stay null. |
 | `OperatorQueue` | `userId`, `queueId` | Composite primary key, both FK. Only `OPERATOR` users are linked (seed). |
 | `QueueEntry` | `id`, `queueId`, `customerId`, `number`, `status`, `createdAt`, `calledAt`, `servingAt`, `completedAt`, `handledByOperatorId` | `status` is `WAITING`, `CALLED`, `SERVING`, `COMPLETED`, `CANCELLED` or `NO_SHOW` (the last two are reachable only from Sprint 2). `@@unique([queueId, number])`. Partial unique index on `(queueId, customerId)` where status is active (D-13). |
 | `EntryEvent` | `id`, `entryId`, `fromStatus` (null for join), `toStatus`, `actorId`, `at` | Append-only history (FR-11), written in the same transaction as each status change. Source of the service summaries (FR-20, F-13, *delivered*). |
 
 Active statuses are `WAITING`, `CALLED`, `SERVING`. Final statuses are `COMPLETED`, `CANCELLED`, `NO_SHOW` (BR-11). No schema change was made in Sprint 2 or for F-13: `CANCELLED`, `NO_SHOW` and `Queue.isOpen` existed from F-01.
 
-#### Planned data changes (F-12, *planned*)
+#### Data added by F-12
 
 | Change | Detail |
 |---|---|
@@ -137,7 +137,7 @@ Sprint 1 had the first four arrows; Sprint 2 added cancel and no-show (F-09, *de
 ### 3.4 Concurrency design
 
 - **Join (F-04, D-12):** one transaction runs `UPDATE "Queue" SET "lastNumber" = "lastNumber" + 1 WHERE id = $1 AND "isOpen" = true RETURNING "lastNumber"` and inserts the entry with the returned number. The `UPDATE` takes a row lock, so concurrent joins on the same queue get different, consecutive numbers (NFR-03). Zero rows means the queue is closed or missing. A duplicate active entry violates the partial unique index; the service maps that error to `409 DUPLICATE_ACTIVE_ENTRY` and the whole transaction rolls back, so the counter does not advance. Numbers are never reused (D-09). **CR-01 (*planned*):** the `UPDATE` also returns `maxWaiting`; after the insert, if it is set, the service counts the queue's `WAITING` entries and throws `409 QUEUE_FULL` when the count exceeds it, rolling back the entry, the event and the number. Because the lock is held and read committed sees every earlier committed join, the limit holds under concurrent joins (D-22).
-- **Call next (F-06, D-07, D-08):** one transaction locks the queue row (`SELECT id FROM "Queue" WHERE id = $1 FOR UPDATE`), returns `409 QUEUE_BUSY` if an entry is `CALLED` or `SERVING`, picks the `WAITING` entry with the lowest number, sets it to `CALLED`, and writes an `EntryEvent`. The lock serializes concurrent call-next requests on one queue.
+- **Call next (F-06, F-12):** one transaction locks the queue row, then the chosen counter row, returns `409 COUNTER_BUSY` if that counter already has a `CALLED` or `SERVING` entry, picks the next waiting entry with `pickNext(waiting, recentCalls)` (priority first, lowest number inside a class, one normal entry after 3 priority calls), sets it `CALLED` with the counter, and writes the `EntryEvent`.
 - **Cancel (F-09, D-15, D-16):** one transaction finds the entry by `id` and `customerId` (a missing or foreign entry is `404`), locks the same queue row that call-next locks, then runs `UPDATE ... SET status = 'CANCELLED' WHERE id = $1 AND "customerId" = $2 AND status = 'WAITING'` and writes the `EntryEvent`. Because both lock the queue row, a cancel and a call-next on the same entry cannot both succeed (tested for 10 rounds, TEST-F09-11).
 - **No-show (F-09):** the same conditional update as start and complete, from `CALLED` to `NO_SHOW`; afterwards no entry is `CALLED` or `SERVING`, so the next call-next succeeds.
 - **Open and close (F-10):** a single `UPDATE` of `Queue.isOpen`; entries are untouched. Setting the current value again is a no-op. Setting the waiting limit (CR-01) is a single `UPDATE` of `Queue.maxWaiting` on the same row, so it waits for an in-progress join.
@@ -191,8 +191,8 @@ On load the client calls `GET /api/auth/me`. Without a session it goes to `/logi
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | No or expired session; wrong email or password at login |
 | 403 | `FORBIDDEN_ROLE`, `FORBIDDEN_QUEUE` | Wrong role; operator on a queue not assigned to them (unknown queue also 403 for operator routes) |
 | 404 | `NOT_FOUND` | Missing resource, or a customer asks for another customer's entry (existence is not revealed) |
-| 409 | `DUPLICATE_ACTIVE_ENTRY`, `QUEUE_CLOSED`, `QUEUE_BUSY`, `NO_WAITING_ENTRY`, `INVALID_TRANSITION` | Business-rule rejection; nothing is changed |
-| planned | `COUNTER_BUSY` (replaces `QUEUE_BUSY`), `COUNTER_REQUIRED` (400), `TOO_MANY_ATTEMPTS` (429) | F-12 and hardening, not yet built |
+| 409 | `DUPLICATE_ACTIVE_ENTRY`, `QUEUE_CLOSED`, `NO_WAITING_ENTRY`, `INVALID_TRANSITION` | Business-rule rejection; nothing is changed |
+| 409 / 400 / 429 | `COUNTER_BUSY`, `COUNTER_REQUIRED`, `TOO_MANY_ATTEMPTS` | Counter busy, no counter chosen, too many failed logins |
 
 Sprint 2 and F-13 added no new error code: cancel and no-show use `NOT_FOUND`, `FORBIDDEN_*` and `INVALID_TRANSITION`; the open/close body and the summary date use `VALIDATION_ERROR`.
 | 500 | `INTERNAL_ERROR` | Unexpected error; details only in the server log |
@@ -217,7 +217,7 @@ Sprint 2 and F-13 added no new error code: cancel and no-show use `NOT_FOUND`, `
 | `POST /api/entries/:id/no-show` | operator assigned to the entry's queue | F-09 |
 | `PATCH /api/queues/:id` | operator assigned to the queue; body `{ isOpen }` or `{ maxWaiting }` (CR-01) | F-10 |
 | `GET /api/queues/:id/summary?date=YYYY-MM-DD` | operator assigned to the queue | F-13 |
-| `POST /api/entries/:id/priority`; `call-next` with `counterId` | operator assigned (planned) | F-12 |
+| `POST /api/entries/:id/priority`; `call-next` with `counterId` | operator assigned | F-12 |
 
 ## 6. Roles and permissions
 
@@ -253,11 +253,12 @@ The per-route matrix in the F-03 contract is the test source; each cell is cover
 |---|---|---|
 | `DATABASE_URL` | PostgreSQL connection for Prisma | see `.env.example` |
 | `PORT` | API port | `3000` |
-| `CLIENT_ORIGIN` | Browser origin allowed by CORS with credentials when the client runs on another origin | `http://localhost:5173` |
+| `CLIENT_ORIGIN` | The only browser origin allowed by CORS (with credentials). In production, unset means no cross-origin access | `http://localhost:5173` outside production |
+| `APP_VERSION` | Commit SHA returned by `GET /api/health`, set by the Docker build | `dev` |
 | `SESSION_TTL_HOURS` | Session lifetime | `8` |
 | `NODE_ENV` | `production` enables the `Secure` cookie and hides error details | `development` |
 | `VITE_REFRESH_MS` | Client refresh interval in tests (default 10 000 ms, NFR-08) | `1500` in the e2e suite |
-| `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_MINUTES` | Login rate limit (*planned*, hardening H-03; defaults 10 and 15) | - |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_MINUTES` | Login rate limit (defaults 10 and 15) | - |
 | `TEST_DATABASE_URL` | PostgreSQL connection used by the test suite (separate `queue_test` database) | see `.env.example` |
 | `SEED_PASSWORD` | Dev-only demo password the seed hashes for every seeded account | see `.env.example` |
 
@@ -279,9 +280,9 @@ The per-route matrix in the F-03 contract is the test source; each cell is cover
 | Pipeline | GitHub Actions `CI & Docker Build` on pull requests (server tests on PostgreSQL 16, client build, Docker build). `Deploy demo` runs on every merge to `main`: build and push, migrate, update the service, then a smoke test of `/api/health` and `/`. |
 | Revisions so far | `qms-00007-zqx` (Lab 6 baseline `253b80e`), `qms-00008-mg9` (`v0.2.0-sprint2`, `e82aaab`), `qms-00009-h99` (`v0.2.0-rc1`, `354f72d`). |
 
-Because the migration job runs the seed on each deploy, the seed must stay rerunnable and must not reset data that users created. The planned F-12 migration is additive for the same reason. Details, setup and the environment-variable table are in `docs/labs/lab-05/deployment.md`.
+Because the migration job runs the seed on each deploy, the seed must stay rerunnable and must not reset data that users created. The F-12 migrations are additive for the same reason. Details, setup and the environment-variable table are in `docs/labs/lab-05/deployment.md`.
 
-### 9.1 Planned Sprint 3 design (*planned*, contracts only)
+### 9.1 Sprint 3 design
 
 | Item | Design | Contract |
 |---|---|---|
@@ -295,7 +296,7 @@ Because the migration job runs the seed on each deploy, the seed must stay rerun
 
 | ID | Question | Proposal |
 |---|---|---|
-| SDS-Q1 | Should BR-05 (one called or serving entry per queue) also be enforced by the database? | Decided in the F-12 contract: a partial unique index per counter (planned). Until it is built, the row lock is the only enforcement (gap G-02). |
+| SDS-Q1 | Should BR-05 also be enforced by the database? | Yes: a partial unique index per counter (F-12a). |
 | SDS-Q2 | Validation helper for the route boundary | Resolved: small hand-written checks in the routes (few fields). No library was added. |
 
 ## 11. Revision history
@@ -306,3 +307,4 @@ Because the migration job runs the seed on each deploy, the seed must stay rerun
 | 0.2 | 2026-11-05 | MacOverlorD | Tau's review on #16: seed wording after BR-05 fix, per-file `resetAndSeed()`, `TEST_DATABASE_URL` and `SEED_PASSWORD`, lowercase email lookup |
 | 0.3 | 2026-11-25 | TauForge | Deliverable 2: Sprint 2 and F-13 as built (rules, concurrency of cancel, endpoints, permission matrix, screens), planned F-12 data model and hardening marked *planned*, deployment section updated from Lab 5, SDS-Q1 and SDS-Q2 resolved |
 | 0.4 | 2026-11-26 | TauForge | Lab 7 change CR-01 (#82): `Queue.maxWaiting`, BR-15 enforcement in the join transaction, PATCH body, screens; marked *planned* until the code PR merges |
+| 1.0 | 2026-12-10 | TauForge | Final Delivery: counters, priority, security headers, CORS rule, login rate limit, session cleanup and version in health as built |

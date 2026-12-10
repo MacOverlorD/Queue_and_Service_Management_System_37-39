@@ -73,7 +73,7 @@ export function entriesRouter(prisma: PrismaClient): Router {
       });
       const rows = await prisma.queueEntry.findMany({
         where: { queueId, status: { in: ACTIVE_STATUSES } },
-        include: { customer: { select: { name: true } } },
+        include: { customer: { select: { name: true } }, counter: { select: { name: true } } },
         orderBy: { number: "asc" },
       });
       res.json({
@@ -83,6 +83,8 @@ export function entriesRouter(prisma: PrismaClient): Router {
           number: r.number,
           status: r.status,
           customerName: r.customer.name,
+          counterName: r.counter?.name ?? null,
+          priority: r.priority,
           createdAt: r.createdAt.toISOString(),
         })),
       });

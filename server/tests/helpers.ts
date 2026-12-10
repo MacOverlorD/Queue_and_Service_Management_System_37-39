@@ -9,6 +9,11 @@ export async function queueByName(prisma: PrismaClient, name: string) {
   return prisma.queue.findUniqueOrThrow({ where: { name } });
 }
 
+export async function counterByName(prisma: PrismaClient, queueName: string, name: string) {
+  const queue = await queueByName(prisma, queueName);
+  return prisma.counter.findUniqueOrThrow({ where: { queueId_name: { queueId: queue.id, name } } });
+}
+
 export async function userByEmail(prisma: PrismaClient, email: string) {
   return prisma.user.findUniqueOrThrow({ where: { email } });
 }
@@ -21,7 +26,7 @@ export async function resetAndSeed(prisma: PrismaClient): Promise<void> {
     throw new Error("resetAndSeed refused: DATABASE_URL does not point to a test database");
   }
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "EntryEvent", "QueueEntry", "OperatorQueue", "Session", "Queue", "User" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "EntryEvent", "QueueEntry", "Counter", "OperatorQueue", "Session", "Queue", "User" RESTART IDENTITY CASCADE',
   );
   await seedDatabase(prisma);
 }

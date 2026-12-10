@@ -71,6 +71,15 @@ export default function Display() {
           </>
         )}
       </section>
+      {data.nowServing.length > 0 && (
+        <ul className="display-counters" aria-label="Counters">
+          {data.nowServing.map((c) => (
+            <li key={c.counterName} data-testid="display-counter">
+              {c.counterName}: {c.number} {STATUS_LABEL[c.status]}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="display-waiting" data-testid="display-waiting">
         Waiting: {data.waitingCount}
       </p>

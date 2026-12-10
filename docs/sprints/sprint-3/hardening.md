@@ -1,6 +1,6 @@
 # Sprint 3 Hardening
 
-Issue #68. Author TauForge, reviewer MacOverlorD. Sprint 3, **contract only** for Deliverable 2 (planned, not implemented). Requirements: NFR-10, NFR-11, NFR-01, NFR-05, NFR-07. Closes known gaps G-03, G-04, G-10 and Lab 6 findings #56, #57. Depends on: F-02 (sessions, login), F-03 (guards), Lab 5 (CI, deploy).
+Issue #68. Author TauForge, reviewer MacOverlorD. Sprint 3, implemented for the Final Delivery. Requirements: NFR-10, NFR-11, NFR-01, NFR-05, NFR-07. Closes known gaps G-03, G-04, G-10 and Lab 6 findings #56, #57. Depends on: F-02 (sessions, login), F-03 (guards), Lab 5 (CI, deploy).
 
 ## 1. Behavior
 
@@ -114,12 +114,12 @@ Data: no schema change (H-04 only deletes rows). UI: no change, except that the 
 | TEST-H06-02 | AC-H06-02 | perf | Deployed URL and synthetic accounts | `perf-check.ts` against the service | Output saved with the revision name; exit 0 or the failure is disclosed |
 | TEST-H06-03 | AC-H06-03 | e2e | No `VITE_REFRESH_MS`; fake clock | Open `/my-ticket`, advance the clock 10 s | A second `GET /api/me/entries` was sent |
 
-## 5. Status at Deliverable 2
+## 5. Status at Final Delivery
 
 | Item | Status |
 |---|---|
-| H-01 .. H-06 | **Planned.** Contract written; no code and no test has been run. Their rows in the traceability matrix say "planned". |
-| Target | TauForge, merged and verified by Wed 9 Dec; CI and deployed checks (TEST-H05-01, TEST-H06-02) in the final release. |
+| H-01 .. H-05 | Delivered in #87 and verified (see `docs/traceability.md`). |
+| H-06 | Delivered in #87; local run passes. The deployed run (TEST-H06-02) follows the release and measures reads only. |
 
 ## 6. Definition of Done
 
@@ -134,3 +134,4 @@ Data: no schema change (H-04 only deletes rows). UI: no change, except that the 
 |---|---|---|
 | 24 Nov 2026 | First version | Deliverable 2, Sprint 3 contract |
 | 24 Nov 2026 | H-03 keys on the real client IP (`trust proxy` 1, AC-H03-04, TEST-H03-04); H-04 timer only in `index.ts`; H-05 threshold is on the total | Review of #74 by MacOverlorD |
+| 10 Dec 2026 | H-01..H-04 and H-06 delivered in one PR with RED then GREEN commits, instead of one PR per item. `/api/health` also returns `version` (commit SHA from the image build), so the TEST-F01-01 assertion now includes it. The H-06 script measures all four operations only on a local test database; against the deployed URL it is read only (display, and list with an operator account). | Final Delivery, same-day schedule |
