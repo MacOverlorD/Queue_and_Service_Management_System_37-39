@@ -29,6 +29,7 @@ export const routeAccess: ReadonlyArray<{ method: Method; path: string; guard: G
   { method: "post", path: "/api/entries/:id/start", guard: "operatorOnEntryParam" },
   { method: "post", path: "/api/entries/:id/complete", guard: "operatorOnEntryParam" },
   { method: "post", path: "/api/entries/:id/no-show", guard: "operatorOnEntryParam" },
+  { method: "post", path: "/api/entries/:id/priority", guard: "operatorOnEntryParam" },
 ];
 
 function guardChain(prisma: PrismaClient, guard: Guard): RequestHandler[] {

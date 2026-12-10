@@ -137,7 +137,7 @@ TDD: TEST-F12-02, TEST-F12-04 and TEST-F12-08 are committed failing before each 
 | Part | Status | Target |
 |---|---|---|
 | F-12a Counters | **Built** (Final Delivery, 10 Dec): RED `a00eef5`, GREEN `44a4470`; server 163 passed, browser 26 passed on the feature branch. Final version pending the release. | MacOverlorD |
-| F-12b Priority | **Planned.** Policy decided by the team (Q-04, section 9); contract only, no code, no test run. | MacOverlorD, merged by Tue 8 Dec |
+| F-12b Priority | **Built** (Final Delivery, 10 Dec): RED `6e422dd`, GREEN `ba03867`; server 176 passed, browser 27 passed on the feature branch. Final version pending the release. | MacOverlorD |
 
 ## 9. Decision on the priority policy (Q-04)
 
@@ -161,3 +161,4 @@ The Lab 7 change CR-01 (#82, `docs/maintenance/cr-01-queue-capacity.md`) limits 
 | 25 Nov 2026 | Priority policy decided by the team; Q-04 resolved (section 9) | Team decision |
 | 25 Nov 2026 | Second counter seeded on Student Affairs (keeps Sprint 1/2 tests); `QUEUE_BUSY` → `COUNTER_BUSY` listed as a baseline change with the two revised assertions; R-F12-4 counts all priority entries; TEST-F12-08 frees the counter between calls; Q-04 provenance stated | Review of #79 by TauForge |
 | 10 Dec 2026 | F-12a built. TEST-F07-01, 02 and TEST-F07-04 list the exact keys of the display response, so `nowServing` is added to those expected keys (section 2 adds the key). The privacy check on keys and values is unchanged. Added TEST-F12-12a (console counter picker, e2e) for the counter part of AC-F12-12 | Contract section 9 named only the two `QUEUE_BUSY` assertions; the exact-key tests also needed the new key |
+| 10 Dec 2026 | F-12b built. `pickNext(waiting, recentCalls)`: `recentCalls` is the priority class of the queue's latest calls, newest first, read from the `CALLED` events (section 3 did not fix its shape). The fairness tests use a normal entry with a higher number than the priority entry (unit #11 priority, #12 normal; api priority #4, normal #5), because with the section 6 example (#10 normal, #11 priority) plain number order already gives the expected result. The customer ticket and the operator entry shapes gain `priority` | Make the fairness tests able to fail without the rule |

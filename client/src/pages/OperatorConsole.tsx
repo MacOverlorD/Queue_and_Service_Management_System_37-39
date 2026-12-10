@@ -239,7 +239,16 @@ function QueuePanel({ queueId, counter }: { queueId: number; counter: { id: numb
               <li key={r.id} className="list-item">
                 <span>
                   #{r.number} {r.customerName}
+                  {r.priority === "PRIORITY" && <span className="priority-badge"> Priority</span>}
                 </span>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => act(() => api.setPriority(r.id, r.priority === "PRIORITY" ? "NORMAL" : "PRIORITY"))}
+                >
+                  {r.priority === "PRIORITY" ? "Remove priority" : "Mark priority"}
+                </button>
               </li>
             ))}
           </ul>

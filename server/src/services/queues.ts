@@ -23,18 +23,23 @@ export async function listQueues(prisma: PrismaClient) {
 
 // Customer-facing entry shape, shared with F-05 (GET /api/me/entries).
 export async function entryView(prisma: PrismaClient, entry: QueueEntry, queueName: string) {
+  // R-F12-4: a normal ticket waits behind every waiting priority ticket and the lower normal numbers;
+  // a priority ticket waits behind the lower priority numbers only. An estimate: the fairness rule may move a normal one up.
+  const waiting = { queueId: entry.queueId, status: "WAITING" as const };
   const peopleAhead =
-    entry.status === "WAITING"
-      ? await prisma.queueEntry.count({
-          where: { queueId: entry.queueId, status: "WAITING", number: { lt: entry.number } },
-        })
-      : null;
+    entry.status !== "WAITING"
+      ? null
+      : entry.priority === "PRIORITY"
+        ? await prisma.queueEntry.count({ where: { ...waiting, priority: "PRIORITY", number: { lt: entry.number } } })
+        : (await prisma.queueEntry.count({ where: { ...waiting, priority: "PRIORITY" } })) +
+          (await prisma.queueEntry.count({ where: { ...waiting, priority: "NORMAL", number: { lt: entry.number } } }));
   return {
     id: entry.id,
     queueId: entry.queueId,
     queueName,
     number: entry.number,
     status: entry.status,
+    priority: entry.priority,
     peopleAhead,
     createdAt: entry.createdAt,
   };
