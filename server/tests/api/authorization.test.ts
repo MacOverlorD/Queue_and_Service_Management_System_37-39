@@ -27,7 +27,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-type Method = "get" | "post";
+type Method = "get" | "post" | "patch";
 type Route = { method: Method; path: () => string };
 const q = () => queueA;
 const e = () => entryInA;
@@ -38,6 +38,7 @@ const customerOnly: Route[] = [
   { method: "post", path: () => `/api/queues/${q()}/entries` },
   { method: "get", path: () => "/api/me/entries" },
   { method: "get", path: () => `/api/me/entries/${e()}` },
+  { method: "post", path: () => `/api/me/entries/${e()}/cancel` },
 ];
 const operatorOnly: Route[] = [{ method: "get", path: () => "/api/operator/queues" }];
 const operatorQueueScoped: Route[] = [
@@ -45,6 +46,11 @@ const operatorQueueScoped: Route[] = [
   { method: "post", path: () => `/api/queues/${q()}/call-next` },
   { method: "post", path: () => `/api/entries/${e()}/start` },
   { method: "post", path: () => `/api/entries/${e()}/complete` },
+  // Added after Sprint 1 (F-09, F-10, CR-01, F-13).
+  { method: "post", path: () => `/api/entries/${e()}/no-show` },
+  { method: "patch", path: () => `/api/queues/${q()}` },
+  { method: "get", path: () => `/api/queues/${q()}/summary?date=2026-01-01` },
+  { method: "post", path: () => `/api/entries/${e()}/priority` },
 ];
 const loggedInOnly: Route[] = [
   { method: "post", path: () => "/api/auth/logout" },

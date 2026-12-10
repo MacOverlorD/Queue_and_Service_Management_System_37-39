@@ -89,3 +89,15 @@ test("TEST-F12-12 / AC-F12-12: the operator chooses a counter, marks a waiting c
   const serving = page.getByRole("region", { name: "Now serving" });
   await expect(serving).toContainText("#3 Customer Two"); // customer2 is #3 (seeded #1, customer1 #2) and goes before #2
 });
+
+// Review of #89: with one busy counter the screen must still say which counter to go to.
+test("TEST-F12-06b / AC-F12-06: with only one busy counter the display still names it", async ({ page, request }) => {
+  await resetDb();
+  await loginApi(request, "operator2@example.test");
+  const c = (await (await request.get(`${API}/api/operator/queues`)).json()).queues[0];
+
+  await page.goto(`/display/${c.id}`);
+  const lines = page.getByTestId("display-counter");
+  await expect(lines).toHaveCount(1);
+  await expect(lines.nth(0)).toHaveText("Counter 1: 1 Called");
+});

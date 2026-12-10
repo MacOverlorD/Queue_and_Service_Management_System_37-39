@@ -71,7 +71,7 @@ export default function Display() {
           </>
         )}
       </section>
-      {data.nowServing.length > 1 && (
+      {data.nowServing.length > 0 && (
         <ul className="display-counters" aria-label="Counters">
           {data.nowServing.map((c) => (
             <li key={c.counterName} data-testid="display-counter">
