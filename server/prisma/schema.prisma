@@ -59,6 +59,20 @@ model Queue {
 
   operators OperatorQueue[]
   entries   QueueEntry[]
+  counters  Counter[]
+}
+
+// F-12a (FR-18): a service point of a queue. BR-05 is "one CALLED/SERVING entry per counter"; the partial
+// unique index that enforces it is raw SQL in the F-12a migration (like D-13).
+model Counter {
+  id      Int    @id @default(autoincrement())
+  queueId Int
+  name    String
+
+  queue   Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  entries QueueEntry[]
+
+  @@unique([queueId, name])
 }
 
 model OperatorQueue {
@@ -84,8 +98,11 @@ model QueueEntry {
   servingAt           DateTime?
   completedAt         DateTime?
   handledByOperatorId Int?
+  // F-12a: counter the entry was called to; kept after the entry is final.
+  counterId           Int?
 
   queue     Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  counter   Counter?     @relation(fields: [counterId], references: [id])
   customer  User         @relation("EntryCustomer", fields: [customerId], references: [id])
   operator  User?        @relation("EntryOperator", fields: [handledByOperatorId], references: [id])
   events    EntryEvent[]

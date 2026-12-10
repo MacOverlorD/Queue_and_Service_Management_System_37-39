@@ -19,12 +19,13 @@ const CUSTOMERS = [
 type SeedEntry = { number: number; customer: string; status: EntryStatus; operator?: string };
 
 // Queue A: WAITING x2, SERVING, COMPLETED, CANCELLED, NO_SHOW. Queue B: empty.
-// Queue C (closed): one CALLED entry. BR-05 holds: at most one CALLED/SERVING per queue.
+// Queue C (closed): one CALLED entry. BR-05 (per counter, F-12a) holds: at most one CALLED/SERVING per counter.
 const QUEUES: Array<{
   name: string;
   serviceName: string;
   isOpen: boolean;
   operators: string[];
+  counters: string[];
   entries: SeedEntry[];
 }> = [
   {
@@ -32,6 +33,7 @@ const QUEUES: Array<{
     serviceName: "Document requests",
     isOpen: true,
     operators: ["operator1@example.test"],
+    counters: ["Counter 1"],
     entries: [
       { number: 1, customer: "customer1@example.test", status: "COMPLETED", operator: "operator1@example.test" },
       { number: 2, customer: "customer2@example.test", status: "CANCELLED" },
@@ -46,6 +48,7 @@ const QUEUES: Array<{
     serviceName: "Payments and receipts",
     isOpen: true,
     operators: ["operator1@example.test"],
+    counters: ["Counter 1"],
     entries: [],
   },
   {
@@ -53,6 +56,8 @@ const QUEUES: Array<{
     serviceName: "Student activities",
     isOpen: false,
     operators: ["operator2@example.test"],
+    // F-12a: two counters; the seeded CALLED #1 is at Counter 1, so Counter 2 is free.
+    counters: ["Counter 1", "Counter 2"],
     entries: [{ number: 1, customer: "customer3@example.test", status: "CALLED", operator: "operator2@example.test" }],
   },
 ];
@@ -103,6 +108,15 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         create: { userId, queueId: queue.id },
       });
     }
+    const counters = new Map<string, number>();
+    for (const name of q.counters) {
+      const counter = await prisma.counter.upsert({
+        where: { queueId_name: { queueId: queue.id, name } },
+        update: {},
+        create: { queueId: queue.id, name },
+      });
+      counters.set(name, counter.id);
+    }
     if (q.entries.length === 0 || (await prisma.queueEntry.count({ where: { queueId: queue.id } })) > 0) {
       continue;
     }
@@ -116,6 +130,8 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
           number: e.number,
           status: e.status,
           handledByOperatorId: operatorId,
+          // Active entries sit at the first counter (the migration does the same for existing data).
+          counterId: e.status === "CALLED" || e.status === "SERVING" ? counters.get(q.counters[0])! : null,
         },
       });
       let from: EntryStatus | null = null;
