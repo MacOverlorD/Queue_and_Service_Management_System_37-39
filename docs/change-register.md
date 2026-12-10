@@ -25,7 +25,7 @@ On the candidate `v0.2.0-rc1` the Sprint 1 Playwright journeys (`e2e/tests/custo
 | ID | Gap | Affected requirement / feature | Decision | Status | Fix or change release | Re-test outcome |
 |---|---|---|---|---|---|---|
 | G-01 | No cancel or no-show: a called customer who never arrives blocks the counter | FR-14, BR-05 / F-06 | Build in Sprint 2 | **Resolved** | F-09 PR #73, `v0.2.0-sprint2` | Pass: TEST-F09-06 (no-show frees the counter, next call succeeds), TEST-F09-13 (e2e) |
-| G-02 | BR-05 enforced by the row lock only, not by an index | BR-05 / F-06 | Index per counter with F-12 | **Remaining** | Planned: F-12a (contract merged in #79) | Planned: TEST-F12-04 |
+| G-02 | BR-05 enforced by the row lock only, not by an index | BR-05 / F-06 | Index per counter with F-12 | **Resolved** (F-12a, final version pending the release) | F-12a, partial unique index `QueueEntry_one_active_per_counter` | Pass: TEST-F12-04 on `44a4470` |
 | G-03 | No login rate limit | NFR-01 / F-02 | Sprint 3 hardening | **Remaining** | Planned: H-03 | Planned: TEST-H03-01..04 |
 | G-04 | Expired sessions deleted only when seen | NFR-05 / F-02 | Sprint 3 cleanup | **Remaining** | Planned: H-04 | Planned: TEST-H04-01, TEST-H04-02 |
 | G-05 | The slow-network loading-state check is manual and not recorded | NFR-08 / F-08b | Record with a screenshot | **Remaining** | Planned, 9 Dec | TEST-F08b-03b not yet recorded |
