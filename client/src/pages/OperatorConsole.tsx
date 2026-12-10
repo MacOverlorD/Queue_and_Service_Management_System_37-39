@@ -4,6 +4,7 @@ import { api, OperatorQueue, QueueRow } from "../api";
 import { useAuth } from "../auth";
 import { EmptyState, ErrorBanner, Loading } from "../components/Feedback";
 import { StatusBadge } from "../components/StatusBadge";
+import { SummaryPanel } from "../components/SummaryPanel";
 import { usePolling } from "../usePolling";
 
 // Operator console (F-08b, F-10). The UI only calls the API: the server decides who may act on which queue.
@@ -120,6 +121,7 @@ export default function OperatorConsole() {
           </select>
           {/* key: switching queues remounts the panel, so it loads at once and its messages are cleared */}
           {selectedId !== null && <QueuePanel key={selectedId} queueId={selectedId} />}
+          {selectedId !== null && <SummaryPanel key={`summary-${selectedId}`} queueId={selectedId} />}
         </>
       )}
     </main>

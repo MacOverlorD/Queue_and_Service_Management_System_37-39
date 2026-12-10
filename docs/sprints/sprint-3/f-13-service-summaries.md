@@ -54,7 +54,7 @@ The route is added to the F-03 route permission matrix (`server/src/routes/acces
 
 ## 4. UI and data
 
-- UI: **no change in this increment.** A summary panel on the operator console is remaining Sprint 3 work (planned, see the Deliverable 2 remaining-work table).
+- UI: a "Daily summary" panel under the operator console for the selected queue (Final Delivery). The first increment shipped the API only.
 - Data: **no schema change.** Read-only queries on `EntryEvent` joined to `QueueEntry` (filtered by `queueId`, `toStatus`, `at`). No migration.
 - Performance: one query per request with the day window in the `WHERE`. The NFR-10 timing check is part of the hardening contract (#68).
 
@@ -69,6 +69,7 @@ The route is added to the F-03 route permission matrix (`server/src/routes/acces
 | AC-F13-05 | Events of other queues are not counted (R-F13-7). |
 | AC-F13-06 | Without a session the request gets 401; a customer gets 403 `FORBIDDEN_ROLE`; an operator on a queue not assigned to them gets 403 `FORBIDDEN_QUEUE`. |
 | AC-F13-07 | A missing, badly formatted or impossible date gets 400 `VALIDATION_ERROR` and no summary. |
+| AC-F13-08 | The operator console shows, for the selected queue and a chosen day (default today in Bangkok), served, called, cancelled, no-show and the average wait, and refreshes them; a day with no calls shows a dash for the average. |
 
 ## 6. Software Test Specification
 
@@ -84,6 +85,7 @@ API tests use Supertest against the real `queue_test` database (`server/tests/ap
 | TEST-F13-06 | AC-F13-06 | api | Seed accounts | GET for A with no cookie; as customer1; as operator2 (not assigned to A); as operator1 for id 9999 and `abc` | 401 `UNAUTHENTICATED`; 403 `FORBIDDEN_ROLE`; 403 `FORBIDDEN_QUEUE`; 403 `FORBIDDEN_QUEUE` |
 | TEST-F13-07 | AC-F13-07 | api | operator1 on A | GET with no `date`, `date=20-11-2026`, `date=2026-13-01`, `date=2026-02-30` | Each 400 `VALIDATION_ERROR` |
 | TEST-F13-08 | AC-F13-02, AC-F13-03 | unit | Pure functions | `dayWindow("2026-11-20")`; `averageSeconds([120, 300])`, `averageSeconds([1, 2])`, `averageSeconds([])` | Window 2026-11-19T17:00:00Z to 2026-11-20T17:00:00Z; 210; 2 (1.5 rounds up); null |
+| TEST-F13-09 | AC-F13-08 | e2e | operator1, Finance Desk empty | Open the console; customer3 joins; call, start, complete; pick 2026-01-01 | Served 0 and a dash, then Served 1 and Called 1, then Served 0 |
 
 Regression: the full server suite (F-01..F-07, Lab 5 and Lab 6 tests) still passes; the route permission matrix test (F-03) includes the new route.
 
@@ -101,3 +103,4 @@ Regression: the full server suite (F-01..F-07, Lab 5 and Lab 6 tests) still pass
 | Date | Change | Reason |
 |---|---|---|
 | 24 Nov 2026 | First version | Deliverable 2, Sprint 3 workflow implemented early |
+| 10 Dec 2026 | Summary panel on the console added (AC-F13-08, TEST-F13-09); replaces the "no UI change" note of section 4 | Final Delivery |
