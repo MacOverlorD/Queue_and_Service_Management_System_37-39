@@ -11,11 +11,11 @@ CPE 334 group project, Theme 9. A service counter manages a waiting line: custom
 
 ## Status
 
-Sprint 1 is complete and under release review (Project Deliverable 1, due 8 Nov 2026): authentication, role and queue authorization, joining a queue, ticket and queue views, the operator serve workflow, the public display API, and the customer and operator screens. Known gaps are listed in [`docs/sprints/sprint-1/known-gaps.md`](docs/sprints/sprint-1/known-gaps.md).
+Final release `v1.0.0`: every feature is delivered, including counters and priority, service summaries, the waiting limit and the security hardening. Open items: the manual loading-state check (G-05) and performance on the deployed service, which is measured for reads only. See [`docs/traceability.md`](docs/traceability.md) and [`docs/change-register.md`](docs/change-register.md).
 
-## Planned stack
+## Stack
 
-React + TypeScript + Vite (client), Node.js + Express + TypeScript (API), Prisma + PostgreSQL (database). See `docs/system-sds.md` once written.
+React + TypeScript + Vite (client), Node.js + Express + TypeScript (API), Prisma + PostgreSQL (database). See [`docs/system-sds.md`](docs/system-sds.md).
 
 ## Documents
 
