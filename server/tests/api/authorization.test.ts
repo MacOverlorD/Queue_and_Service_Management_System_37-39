@@ -50,6 +50,7 @@ const operatorQueueScoped: Route[] = [
   { method: "post", path: () => `/api/entries/${e()}/no-show` },
   { method: "patch", path: () => `/api/queues/${q()}` },
   { method: "get", path: () => `/api/queues/${q()}/summary?date=2026-01-01` },
+  { method: "post", path: () => `/api/entries/${e()}/priority` },
 ];
 const loggedInOnly: Route[] = [
   { method: "post", path: () => "/api/auth/logout" },

@@ -31,13 +31,14 @@ echo "target: $BASE_URL"
 curl -sS "$BASE_URL/api/health"; echo
 for r in "GET /api/queues" "GET /api/me/entries" "POST /api/me/entries/1/cancel" "GET /api/operator/queues" \
   "GET /api/queues/1/entries" "GET /api/queues/1/summary?date=2026-01-01" "POST /api/queues/1/call-next" \
-  "PATCH /api/queues/1" "POST /api/entries/1/start" "POST /api/entries/1/complete" "POST /api/entries/1/no-show"; do
+  "PATCH /api/queues/1" "POST /api/entries/1/start" "POST /api/entries/1/complete" "POST /api/entries/1/no-show" "POST /api/entries/1/priority"; do
   check 401 anonymous ${r% *} "${r#* }"
 done
 # Wrong role.
 check 403 customer1 GET /api/queues/1/entries
 check 403 customer1 POST /api/queues/1/call-next
 check 403 customer1 PATCH /api/queues/1
+check 403 customer1 POST /api/entries/1/priority
 check 403 operator1 GET /api/queues
 # Operator on a queue that is not assigned to them (operator2 has queue 3 only).
 check 403 operator2 GET /api/queues/1/entries
