@@ -24,6 +24,17 @@ export type OperatorQueue = {
 // One active entry of a queue as the operator sees it (customer name only, no email).
 export type QueueRow = { id: number; number: number; status: EntryStatus; customerName: string; createdAt: string };
 
+export type DaySummary = {
+  queueId: number;
+  queueName: string;
+  date: string;
+  served: number;
+  cancelled: number;
+  noShow: number;
+  called: number;
+  averageWaitSeconds: number | null;
+};
+
 // Every API error has the shared shape { error: { code, message } } (Sprint 1 conventions).
 export type QueueDisplay = {
   queueId: number;
@@ -79,6 +90,8 @@ export const api = {
   operatorQueues: () => request<{ queues: OperatorQueue[] }>("/api/operator/queues").then((r) => r.queues),
   queueEntries: (queueId: number) =>
     request<{ entries: QueueRow[] }>(`/api/queues/${queueId}/entries`).then((r) => r.entries),
+  queueSummary: (queueId: number, date: string) =>
+    request<DaySummary>(`/api/queues/${queueId}/summary?date=${encodeURIComponent(date)}`),
   callNext: (queueId: number) => request<unknown>(`/api/queues/${queueId}/call-next`, { method: "POST" }),
   startEntry: (entryId: number) => request<unknown>(`/api/entries/${entryId}/start`, { method: "POST" }),
   completeEntry: (entryId: number) => request<unknown>(`/api/entries/${entryId}/complete`, { method: "POST" }),
