@@ -40,7 +40,7 @@ name: CI & Docker Build
 on:
   workflow_call:
   pull_request:
-    branches: [main, sprint1-staging, sprint2-staging]
+    branches: [main, sprint1-staging, sprint2-staging, sprint3-staging]
   workflow_dispatch:
 
 # Least privilege: this workflow only needs to read the repository.
