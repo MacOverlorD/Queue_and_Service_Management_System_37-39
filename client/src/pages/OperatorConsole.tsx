@@ -19,6 +19,10 @@ export default function OperatorConsole() {
   const wanted = Number(params.get("queue"));
   const selectedId = queues?.some((q) => q.id === wanted) ? wanted : (queues?.[0]?.id ?? null);
   const select = useCallback((id: number) => setParams({ queue: String(id) }, { replace: true }), [setParams]);
+  // F-12a: the chosen counter lives in ?counter=<id> next to ?queue; an unknown value falls back to the first counter.
+  const counters = queues?.find((q) => q.id === selectedId)?.counters ?? [];
+  const wantedCounter = Number(params.get("counter"));
+  const counter = counters.find((c) => c.id === wantedCounter) ?? counters[0] ?? null;
 
   const loadQueues = useCallback(async () => {
     try {
@@ -66,7 +70,11 @@ export default function OperatorConsole() {
                   <p className="muted">
                     {q.isOpen ? "Open" : "Closed"} · {q.waitingCount}
                     {q.maxWaiting !== null && ` / ${q.maxWaiting}`} waiting ·{" "}
-                    {q.current ? `#${q.current.number} ${q.current.status === "CALLED" ? "Called" : "Serving"}` : "No one is being served"}
+                    {q.counters.length > 1
+                      ? q.counters.map((c) => `${c.name}: ${c.current ? `#${c.current.number} ${c.current.status === "CALLED" ? "Called" : "Serving"}` : "free"}`).join(" · ")
+                      : q.current
+                        ? `#${q.current.number} ${q.current.status === "CALLED" ? "Called" : "Serving"}`
+                        : "No one is being served"}
                   </p>
                 </div>
                 <form
@@ -119,8 +127,27 @@ export default function OperatorConsole() {
               </option>
             ))}
           </select>
+          {counters.length > 1 && (
+            <>
+              <label htmlFor="counter-select" className="field-label">
+                Counter
+              </label>
+              <select
+                id="counter-select"
+                className="select"
+                value={counter?.id ?? ""}
+                onChange={(e) => setParams({ queue: String(selectedId), counter: e.target.value }, { replace: true })}
+              >
+                {counters.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           {/* key: switching queues remounts the panel, so it loads at once and its messages are cleared */}
-          {selectedId !== null && <QueuePanel key={selectedId} queueId={selectedId} />}
+          {selectedId !== null && counter && <QueuePanel key={selectedId} queueId={selectedId} counter={counter} />}
           {selectedId !== null && <SummaryPanel key={`summary-${selectedId}`} queueId={selectedId} />}
         </>
       )}
@@ -128,7 +155,7 @@ export default function OperatorConsole() {
   );
 }
 
-function QueuePanel({ queueId }: { queueId: number }) {
+function QueuePanel({ queueId, counter }: { queueId: number; counter: { id: number; name: string } }) {
   const { handleError } = useAuth();
   const [rows, setRows] = useState<QueueRow[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -160,7 +187,8 @@ function QueuePanel({ queueId }: { queueId: number }) {
   }
 
   if (rows === null) return loadError ? <ErrorBanner message={loadError} /> : <Loading />;
-  const current = rows.find((r) => r.status === "CALLED" || r.status === "SERVING");
+  // Now serving is the entry at the chosen counter (F-12a).
+  const current = rows.find((r) => (r.status === "CALLED" || r.status === "SERVING") && r.counterName === counter.name);
   const waiting = rows.filter((r) => r.status === "WAITING");
 
   return (
@@ -198,8 +226,8 @@ function QueuePanel({ queueId }: { queueId: number }) {
 
       <section className="panel">
         <h2>Waiting</h2>
-        {/* Call next stays enabled when busy so the server's reason (for example QUEUE_BUSY) is shown, right here. */}
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(() => api.callNext(queueId))}>
+        {/* Call next stays enabled when busy so the server's reason (for example COUNTER_BUSY) is shown, right here. */}
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(() => api.callNext(queueId, counter.id))}>
           Call next
         </button>
         <ErrorBanner message={actionError ?? loadError} />

@@ -44,9 +44,17 @@ export function serveRouter(prisma: PrismaClient): Router {
     }
     return reply(res, next, async () => ({ queue: await updateQueue(prisma, id, { isOpen: body!.isOpen as boolean }) }));
   });
-  router.post("/queues/:id/call-next", (req, res, next) =>
-    reply(res, next, async () => ({ entry: await callNext(prisma, Number(req.params.id), req.user!.id) })),
-  );
+  // F-12a: optional body { counterId }. Present but not a positive integer is a 400 (null included).
+  router.post("/queues/:id/call-next", (req, res, next) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const given = "counterId" in body;
+    if (given && !(Number.isInteger(body.counterId) && (body.counterId as number) > 0)) {
+      sendError(res, 400, "VALIDATION_ERROR", "Choose a counter of this queue.");
+      return;
+    }
+    const counterId = given ? (body.counterId as number) : undefined;
+    return reply(res, next, async () => ({ entry: await callNext(prisma, Number(req.params.id), req.user!.id, counterId) }));
+  });
   for (const [path, action] of [["start", "start"], ["complete", "complete"], ["no-show", "noShow"]] as const) {
     router.post(`/entries/:id/${path}`, (req, res, next) =>
       reply(res, next, async () => ({ entry: await transition(prisma, Number(req.params.id), action, req.user!.id) })),

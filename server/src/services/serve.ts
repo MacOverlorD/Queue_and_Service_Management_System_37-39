@@ -24,12 +24,14 @@ export function pickNext<T extends { number: number }>(waiting: T[]): T | null {
 // Operator-facing entry shape (F-06 contract): customer name, never email or hash.
 async function operatorView(prisma: PrismaClient, entry: QueueEntry) {
   const customer = await prisma.user.findUniqueOrThrow({ where: { id: entry.customerId }, select: { name: true } });
+  const counter = entry.counterId === null ? null : await prisma.counter.findUniqueOrThrow({ where: { id: entry.counterId }, select: { id: true, name: true } });
   return {
     id: entry.id,
     queueId: entry.queueId,
     number: entry.number,
     status: entry.status,
     customerName: customer.name,
+    counter,
     calledAt: entry.calledAt,
     servingAt: entry.servingAt,
     completedAt: entry.completedAt,
@@ -41,18 +43,25 @@ export async function updateQueue(prisma: PrismaClient, queueId: number, data: {
   return prisma.queue.update({ where: { id: queueId }, data, select: { id: true, name: true, isOpen: true, maxWaiting: true } });
 }
 
-// Queue-row lock serializes call-next on one queue, so BR-05 (one CALLED/SERVING) holds under concurrency.
-export async function callNext(prisma: PrismaClient, queueId: number, operatorId: number) {
+// F-12a: the queue-row lock serializes call-next on a queue (so two counters never take the same entry, NFR-03);
+// the counter-row lock and the partial unique index keep BR-05 (one CALLED/SERVING entry per counter, G-02).
+// counterId may be omitted only when the queue has exactly one counter (Sprint 1/2 clients).
+export async function callNext(prisma: PrismaClient, queueId: number, operatorId: number, counterId?: number) {
   const entry = await prisma.$transaction(
     async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Queue" WHERE id = ${queueId} FOR UPDATE`;
-      const busy = await tx.queueEntry.count({ where: { queueId, status: { in: ["CALLED", "SERVING"] } } });
-      if (busy > 0) throw new ApiError(409, "QUEUE_BUSY", "Finish the current customer before calling the next one.");
+      const counters = await tx.counter.findMany({ where: { queueId }, select: { id: true }, orderBy: { name: "asc" } });
+      if (counterId === undefined && counters.length > 1) throw new ApiError(400, "COUNTER_REQUIRED", "Choose a counter.");
+      const counter = counterId === undefined ? counters[0] : counters.find((c) => c.id === counterId);
+      if (!counter) throw new ApiError(400, "VALIDATION_ERROR", "Choose a counter of this queue.");
+      await tx.$queryRaw`SELECT id FROM "Counter" WHERE id = ${counter.id} FOR UPDATE`;
+      const busy = await tx.queueEntry.count({ where: { counterId: counter.id, status: { in: ["CALLED", "SERVING"] } } });
+      if (busy > 0) throw new ApiError(409, "COUNTER_BUSY", "Finish the current customer at this counter first.");
       const head = pickNext(await tx.queueEntry.findMany({ where: { queueId, status: "WAITING" }, select: { id: true, number: true } }));
       if (!head) throw new ApiError(409, "NO_WAITING_ENTRY", "Nobody is waiting in this queue.");
       const called = await tx.queueEntry.update({
         where: { id: head.id },
-        data: { status: "CALLED", calledAt: new Date(), handledByOperatorId: operatorId },
+        data: { status: "CALLED", calledAt: new Date(), handledByOperatorId: operatorId, counterId: counter.id },
       });
       await tx.entryEvent.create({ data: { entryId: called.id, fromStatus: "WAITING", toStatus: "CALLED", actorId: operatorId } });
       return called;
@@ -85,17 +94,29 @@ export async function operatorQueues(prisma: PrismaClient, operatorId: number) {
     orderBy: { name: "asc" },
     include: {
       _count: { select: { entries: { where: { status: "WAITING" } } } },
-      entries: { where: { status: { in: ["CALLED", "SERVING"] } }, take: 1, select: { id: true, number: true, status: true } },
+      counters: {
+        orderBy: { name: "asc" },
+        select: { id: true, name: true, entries: { where: { status: { in: ["CALLED", "SERVING"] } }, take: 1, select: { id: true, number: true, status: true } } },
+      },
     },
   });
-  return queues.map((q) => ({
-    id: q.id,
-    name: q.name,
-    isOpen: q.isOpen,
-    maxWaiting: q.maxWaiting,
-    waitingCount: q._count.entries,
-    current: q.entries[0] ? { entryId: q.entries[0].id, number: q.entries[0].number, status: q.entries[0].status } : null,
-  }));
+  return queues.map((q) => {
+    const counters = q.counters.map((c) => ({
+      id: c.id,
+      name: c.name,
+      current: c.entries[0] ? { entryId: c.entries[0].id, number: c.entries[0].number, status: c.entries[0].status } : null,
+    }));
+    return {
+      id: q.id,
+      name: q.name,
+      isOpen: q.isOpen,
+      maxWaiting: q.maxWaiting,
+      waitingCount: q._count.entries,
+      // Sprint 1/2 field: the first busy counter by name; the console reads counters.
+      current: counters.find((c) => c.current)?.current ?? null,
+      counters,
+    };
+  });
 }
 
 // F-09 cancel: owner only (others look missing, BR-07), WAITING only (BR-12). Locking the queue row first

@@ -53,7 +53,7 @@ The Prisma error text printed during the server run is the expected 500 of the t
 | BR-02 unique, increasing, never reused numbers | F-04, F-01 (DB unique) | 1 | AC-F04-02, AC-F04-06, AC-F01-04 | TEST-F04-06, TEST-F01-04 | api/join-queue.test.ts, db/constraints.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-03 call next takes lowest waiting number | F-06 | 1 | AC-F06-01 | TEST-F06-01 | api/serve.test.ts, unit/serve.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-04 allowed transitions only | F-09 (Sprint 2 set) | 1, 2 | AC-F06-06, AC-F09-02, AC-F09-06 | TEST-F06-06, TEST-F09-01, TEST-F09-03, TEST-F09-07 | api/serve.test.ts, unit/serve.test.ts, unit/cancelNoShow.test.ts, api/cancelNoShow.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
-| BR-05 one called/serving entry per queue | F-06, F-09 (no-show frees counter), revised by F-12 | 1, 3 | AC-F06-03, AC-F09-05, AC-F12-01..AC-F12-04 | TEST-F12-01, TEST-F12-02, TEST-F12-03, TEST-F12-04, TEST-F06-03, TEST-F06-03b, TEST-F09-06 | api/serve.test.ts, api/cancelNoShow.test.ts | Pass for the per-queue rule (TEST-F06-03, TEST-F09-06); per-counter revision planned (F-12) | v0.2.0-rc1 (`354f72d`) |
+| BR-05 one called/serving entry per queue | F-06, F-09 (no-show frees counter), revised by F-12 | 1, 3 | AC-F06-03, AC-F09-05, AC-F12-01..AC-F12-04 | TEST-F12-01, TEST-F12-02, TEST-F12-03, TEST-F12-04, TEST-F06-03, TEST-F06-03b, TEST-F09-06 | api/serve.test.ts, api/cancelNoShow.test.ts | Pass: TEST-F06-03/03b (now COUNTER_BUSY), TEST-F09-06, TEST-F12-01..06, TEST-F12-11 on F-12a commit `44a4470` (server 163 passed, browser 26 passed); final version pending the release | v0.2.0-rc1 (`354f72d`) |
 | BR-06 operator acts only on assigned queues | F-03, F-05, F-06, F-10, F-13 | 1, 2, 3 | AC-F03-03, AC-F05-04, AC-F06-10, AC-F06-11, AC-F09-07, AC-F10-04, AC-F13-06 | TEST-F03-03, TEST-F05-04, TEST-F06-10, TEST-F06-11, TEST-F09-08, TEST-F10-04, TEST-F13-06 | api/authorization.test.ts, api/viewEntries.test.ts, api/serve.test.ts, api/cancelNoShow.test.ts, api/queueControl.test.ts, api/summary.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-07 customer sees only own entries | F-05, F-09 | 1, 2 | AC-F05-02, AC-F09-03 | TEST-F05-02, TEST-F09-04 | api/viewEntries.test.ts, api/cancelNoShow.test.ts | Pass | v0.2.0-rc1 (`354f72d`) |
 | BR-08 public display has no private data | F-07, F-11 | 1, 2 | AC-F07-02, AC-F11-03 | TEST-F07-02, TEST-F11-03 | api/publicDisplay.test.ts, e2e/display.spec.ts | Pass | v0.2.0-rc1 (`354f72d`) |
@@ -211,7 +211,7 @@ Uncovered requirements and the planned final verification:
 
 | Item | Why not covered now | Planned final verification | Owner, target |
 |---|---|---|---|
-| FR-18, BR-05 per counter | F-12a not built | TEST-F12-01..06, TEST-F12-11 | MacOverlorD, 5 Dec |
+| FR-18, BR-05 per counter | F-12a built; final version pending the release | TEST-F12-01..06, TEST-F12-11 re-run on `v1.0.0` | MacOverlorD, 10 Dec |
 | FR-19, BR-14 | F-12b not built | TEST-F12-07..10, TEST-F12-12 | MacOverlorD, 8 Dec |
 | FR-20 summary screen | Only the API (F-13) is built | A summary panel on the console, with an e2e test | TauForge, 3 Dec |
 | NFR-10 performance | Not measured | `perf-check.ts` locally and on the deployed service (TEST-H06-01, TEST-H06-02) | TauForge, 9 Dec |

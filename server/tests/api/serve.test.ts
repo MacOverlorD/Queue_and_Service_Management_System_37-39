@@ -65,12 +65,12 @@ describe("TEST-F06-02 / AC-F06-02: nobody waiting", () => {
 });
 
 describe("TEST-F06-03 / AC-F06-03: one counter per queue (BR-05)", () => {
-  test("call next while A has a SERVING entry is 409 QUEUE_BUSY and changes nothing", async () => {
+  test("call next while A has a SERVING entry is 409 COUNTER_BUSY and changes nothing", async () => {
     const a = await queueByName(prisma, "Registrar Desk");
     const before = await snapshotEntries(prisma);
     const res = await post(`/api/queues/${a.id}/call-next`, op1);
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("QUEUE_BUSY");
+    expect(res.body.error.code).toBe("COUNTER_BUSY");
     expect(await snapshotEntries(prisma)).toEqual(before);
   });
 
@@ -78,7 +78,7 @@ describe("TEST-F06-03 / AC-F06-03: one counter per queue (BR-05)", () => {
     const { b } = await inB({ number: 1, customer: "customer1@example.test" }, { number: 2, customer: "customer2@example.test" });
     const results = await Promise.all([post(`/api/queues/${b.id}/call-next`, op1), post(`/api/queues/${b.id}/call-next`, op1)]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(results.find((r) => r.status === 409)!.body.error.code).toBe("QUEUE_BUSY");
+    expect(results.find((r) => r.status === 409)!.body.error.code).toBe("COUNTER_BUSY");
     expect(await prisma.queueEntry.count({ where: { queueId: b.id, status: "CALLED" } })).toBe(1);
   });
 });
