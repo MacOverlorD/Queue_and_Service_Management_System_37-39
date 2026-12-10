@@ -21,7 +21,7 @@ React + TypeScript + Vite (client), Node.js + Express + TypeScript (API), Prisma
 
 - Team plan and working rules: [`CLAUDE.md`](CLAUDE.md)
 - Deliverable 1 plan: [`docs/superpowers/plans/2026-11-05-deliverable-1-plan.md`](docs/superpowers/plans/2026-11-05-deliverable-1-plan.md)
-- Planned: `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, `docs/system-sds.md`, `docs/sprints/`
+- Requirements and design: `docs/srs.md`, `docs/features.md`, `docs/traceability.md`, `docs/system-sds.md`, `docs/change-register.md`, `docs/sprints/`, `docs/maintenance/`
 
 ## Prerequisites
 
