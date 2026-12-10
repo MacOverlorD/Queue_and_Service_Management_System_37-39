@@ -19,7 +19,6 @@ const urlFor = (db: string) => {
 
 let admin: PrismaClient;
 let scratch: PrismaClient;
-let tmp: string;
 
 function deploy(migrations: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "f12-mig-"));
@@ -45,7 +44,6 @@ afterAll(async () => {
   await scratch?.$disconnect();
   await admin?.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${SCRATCH_DB}`);
   await admin?.$disconnect();
-  if (tmp) rmSync(tmp, { recursive: true, force: true });
 });
 
 describe("TEST-F12-11 / AC-F12-11: the F-12a migration keeps existing data", () => {

@@ -20,9 +20,11 @@ export type OperatorQueue = {
   maxWaiting: number | null;
   waitingCount: number;
   current: { entryId: number; number: number; status: EntryStatus } | null;
+  // F-12a: each counter with the entry it holds now.
+  counters: Array<{ id: number; name: string; current: { entryId: number; number: number; status: EntryStatus } | null }>;
 };
 // One active entry of a queue as the operator sees it (customer name only, no email).
-export type QueueRow = { id: number; number: number; status: EntryStatus; customerName: string; createdAt: string };
+export type QueueRow = { id: number; number: number; status: EntryStatus; customerName: string; counterName: string | null; createdAt: string };
 
 export type DaySummary = {
   queueId: number;
@@ -42,6 +44,8 @@ export type QueueDisplay = {
   isOpen: boolean;
   currentNumber: number | null;
   currentStatus: "CALLED" | "SERVING" | null;
+  // F-12a: one item per busy counter, ordered by counter name.
+  nowServing: Array<{ counterName: string; number: number; status: "CALLED" | "SERVING" }>;
   waitingCount: number;
   isFull: boolean;
 };
@@ -92,7 +96,8 @@ export const api = {
     request<{ entries: QueueRow[] }>(`/api/queues/${queueId}/entries`).then((r) => r.entries),
   queueSummary: (queueId: number, date: string) =>
     request<DaySummary>(`/api/queues/${queueId}/summary?date=${encodeURIComponent(date)}`),
-  callNext: (queueId: number) => request<unknown>(`/api/queues/${queueId}/call-next`, { method: "POST" }),
+  callNext: (queueId: number, counterId: number) =>
+    request<unknown>(`/api/queues/${queueId}/call-next`, { method: "POST", body: JSON.stringify({ counterId }) }),
   startEntry: (entryId: number) => request<unknown>(`/api/entries/${entryId}/start`, { method: "POST" }),
   completeEntry: (entryId: number) => request<unknown>(`/api/entries/${entryId}/complete`, { method: "POST" }),
   setMaxWaiting: (queueId: number, maxWaiting: number | null) =>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { APIRequestContext, expect, test } from "@playwright/test";
 import { resetDb } from "../reset-db";
 
 // F-12a contract: docs/sprints/sprint-3/f-12-counters-priority.md (TEST-F12-06, page part).
@@ -28,4 +28,37 @@ test("TEST-F12-06 / AC-F12-06: the display page shows one line per busy counter 
   await expect(lines.nth(0)).toHaveText("Counter 1: 1 Called");
   await expect(lines.nth(1)).toHaveText("Counter 2: 2 Called");
   await expect(page.locator("body")).not.toContainText("Customer");
+});
+
+async function loginApi(request: APIRequestContext, email: string) {
+  await request.post(`${API}/api/auth/logout`);
+  expect((await request.post(`${API}/api/auth/login`, { data: { email, password: PASSWORD } })).ok()).toBeTruthy();
+}
+
+test("TEST-F12-12a / AC-F12-12: the operator picks Counter 2 in the console and calls the next customer to it", async ({ page, request }) => {
+  await resetDb();
+  await loginApi(request, "operator2@example.test");
+  const c = (await (await request.get(`${API}/api/operator/queues`)).json()).queues[0];
+  await request.patch(`${API}/api/queues/${c.id}`, { data: { isOpen: true } });
+  await loginApi(request, "customer1@example.test");
+  expect((await request.post(`${API}/api/queues/${c.id}/entries`)).status()).toBe(201);
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("operator2@example.test");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL(/\/operator$/);
+
+  const serving = page.getByRole("region", { name: "Now serving" });
+  await expect(serving).toContainText("#1 Customer Three"); // Counter 1 holds the seeded CALLED #1
+  await page.getByLabel("Counter").selectOption({ label: "Counter 2" });
+  await expect(serving).toContainText("No one is being served");
+  await page.getByRole("button", { name: "Call next" }).click();
+  await expect(serving).toContainText("#2 Customer One");
+
+  // Counter 2 is now busy: a second call to it is refused with the server's message; Counter 1 is unaffected.
+  await page.getByRole("button", { name: "Call next" }).click();
+  await expect(page.getByRole("alert")).toContainText("Finish the current customer at this counter first.");
+  await page.getByLabel("Counter").selectOption({ label: "Counter 1" });
+  await expect(serving).toContainText("#1 Customer Three");
 });

@@ -193,6 +193,6 @@ describe("TEST-F07-04 / AC-F07-04: the public display says when a queue is full"
     expect((await join(b.id, await cookieOf(1))).status).toBe(201);
     const res = await request(app).get(`/api/queues/${b.id}/display`);
     expect(res.body.isFull).toBe(true);
-    expect(Object.keys(res.body).sort()).toEqual(["currentNumber", "currentStatus", "isFull", "isOpen", "queueId", "queueName", "waitingCount"]);
+    expect(Object.keys(res.body).sort()).toEqual(["currentNumber", "currentStatus", "isFull", "isOpen", "nowServing", "queueId", "queueName", "waitingCount"]);
   });
 });

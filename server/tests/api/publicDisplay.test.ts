@@ -23,8 +23,9 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// Revised for CR-01 (Lab 7): the display gains isFull; the privacy check below is unchanged.
-const KEYS = ["currentNumber", "currentStatus", "isFull", "isOpen", "queueId", "queueName", "waitingCount"];
+// Revised for CR-01 (Lab 7): the display gains isFull. Revised for F-12a: it gains nowServing (counter name, number, status).
+// The privacy check below is unchanged.
+const KEYS = ["currentNumber", "currentStatus", "isFull", "isOpen", "nowServing", "queueId", "queueName", "waitingCount"];
 
 // Seed: A has SERVING #4 and WAITING #5 #6; B is empty; C is closed with CALLED #1.
 describe("TEST-F07-01 / AC-F07-01: public display without a session", () => {
@@ -37,6 +38,7 @@ describe("TEST-F07-01 / AC-F07-01: public display without a session", () => {
       isOpen: true,
       currentNumber: 4,
       currentStatus: "SERVING",
+      nowServing: [{ counterName: "Counter 1", number: 4, status: "SERVING" }],
       waitingCount: 2,
       isFull: false,
     });
@@ -51,6 +53,7 @@ describe("TEST-F07-01 / AC-F07-01: public display without a session", () => {
       isOpen: true,
       currentNumber: null,
       currentStatus: null,
+      nowServing: [],
       waitingCount: 0,
       isFull: false,
     });
