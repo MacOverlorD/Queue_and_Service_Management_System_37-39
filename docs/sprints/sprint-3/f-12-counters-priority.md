@@ -137,7 +137,7 @@ TDD: TEST-F12-02, TEST-F12-04 and TEST-F12-08 are committed failing before each 
 | Part | Status | Target |
 |---|---|---|
 | F-12a Counters | **Built** (Final Delivery, 10 Dec): RED `a00eef5`, GREEN `44a4470`; server 163 passed, browser 26 passed on the feature branch. Final version pending the release. | MacOverlorD |
-| F-12b Priority | **Built** (Final Delivery, 10 Dec): server 176 passed, browser 27 passed on the feature branch (commit IDs in the PR). Final version pending the release. | MacOverlorD |
+| F-12b Priority | **Built** (Final Delivery, 10 Dec): RED `6e422dd`, GREEN `ba03867`; server 176 passed, browser 27 passed on the feature branch. Final version pending the release. | MacOverlorD |
 
 ## 9. Decision on the priority policy (Q-04)
 
