@@ -4,9 +4,9 @@
 |---|---|
 | Course | CPE 334, Group Project, Theme 9 |
 | Team | Rattathamnoon Buranapattana (67070501037, TauForge), Lappawat Laohasoot (67070501039, MacOverlorD) |
-| Version | 0.4 (Lab 7 change CR-01 over the Deliverable 2 baseline 0.3; Sprint 1 baseline was 0.1) |
-| Date | 26 Nov 2026 |
-| Status | Current for release candidate `v0.2.0-rc1`. Sprint 1 and Sprint 2 requirements are delivered; Sprint 3 requirements are partly delivered (FR-20) or planned (section 11). |
+| Version | 1.0 (Final Delivery) |
+| Date | 10 Dec 2026 |
+| Status | Current for release `v1.0.0`. Every functional requirement and business rule is delivered; two non-functional requirements are partly verified (section 11). |
 
 ## 1. Stakeholder problem and context
 
@@ -176,18 +176,11 @@ Made while writing the Sprint 2 and Sprint 3 contracts; each is stated in the co
 | 0.3 | 25 Nov 2026 | Deliverable 2 baseline: status of every requirement (section 11), decisions D-15..D-21, Q-01, Q-03 and Q-05 settled, D-08 marked for retirement. Requirement text unchanged except BR-14 (0.2). | TauForge |
 | 0.4 | 26 Nov 2026 | Lab 7 change request CR-01 (#82): FR-04, FR-05, FR-12 and FR-15 revised, BR-15 and D-22 added; section 11 row added. Written and reviewed before the code change. | TauForge |
 
-## 11. Requirement status at Deliverable 2 (release candidate `v0.2.0-rc1`)
+## 11. Requirement status at Final Delivery (`v1.0.0`)
 
-"Delivered" means implemented on `main` at the tag and verified by executed tests (results in `docs/traceability.md`). "Planned" means a contract exists but no code or test has run.
+"Delivered" means implemented and verified by executed tests or a recorded measurement (results in `docs/traceability.md`).
 
 | Status | Requirements |
 |---|---|
-| Delivered in Sprint 1 | FR-01..FR-12 (FR-12 as the API), BR-01..BR-11 (BR-05 per queue), NFR-01..NFR-07 |
-| Delivered in Sprint 2 | FR-12 (screen), FR-13..FR-17, BR-04 (Sprint 2 transitions), BR-12, BR-13 |
-| Delivered in Lab 5 | NFR-09, NFR-06 (redeployment part) |
-| Delivered early from Sprint 3 | FR-20 (service summaries API; the summary screen is planned) |
-| Built in F-12a and F-12b (Final Delivery, tests pass on the feature branches; final version pending the release) | FR-18, FR-19, BR-05 (per counter), BR-14 |
-| Planned (Sprint 3, contract written) | NFR-10, NFR-11, and the hardening items in `docs/sprints/sprint-3/hardening.md` |
-| Changed by Lab 7 CR-01 (approved 26 Nov 2026; planned until the CR-01 code PR merges) | FR-04, FR-05, FR-12, FR-15 (revised text), BR-15 (new) |
-| Partial (its own status, not repeated above) | NFR-08: the end-to-end checks pass; the manual loading-state check is not yet recorded |
-
+| Delivered | FR-01..FR-20, BR-01..BR-15, NFR-01..NFR-07, NFR-09, NFR-11 |
+| Partly verified | NFR-08 (the manual loading-state check is not recorded), NFR-10 (measured locally; the deployed run measures reads only) |

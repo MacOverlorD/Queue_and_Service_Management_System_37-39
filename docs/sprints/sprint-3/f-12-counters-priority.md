@@ -1,6 +1,6 @@
 # F-12 Counters and Priority
 
-Issue #67. Author MacOverlorD, reviewer TauForge. Sprint 3, **contract only** for Deliverable 2 (planned, not implemented). Requirements: FR-18, FR-19, BR-03, BR-05 (revised), BR-06, BR-14, NFR-01, NFR-03. Closes known gap G-02. Depends on: F-06 (call next), F-09 (final statuses), F-10 (console), F-07/F-11 (display).
+Issue #67. Author MacOverlorD, reviewer TauForge. Sprint 3, implemented for the Final Delivery. Requirements: FR-18, FR-19, BR-03, BR-05 (revised), BR-06, BR-14, NFR-01, NFR-03. Closes known gap G-02. Depends on: F-06 (call next), F-09 (final statuses), F-10 (console), F-07/F-11 (display).
 
 **Priority policy (SRS Q-04): team decision of 25 Nov 2026** (section 9). Section 3 is the policy to build. If it is ever revised, only section 3, its AC and its tests change; the counter part does not depend on it.
 
@@ -122,6 +122,7 @@ F-03 route matrix gains `POST /api/entries/:id/priority` → `operatorOnEntryPar
 | TEST-F12-10 | AC-F12-10 | api | Mixed waiting entries | GET own entry as each customer | `peopleAhead` matches R-F12-4 |
 | TEST-F12-11 | AC-F12-11 | integration + e2e | Database at `v0.2.0-rc1` with entries in every status | Run the migration; run the Sprint 1/2 e2e | Numbers and statuses unchanged, each queue has "Counter 1"; all journeys pass |
 | TEST-F12-12 | AC-F12-12 | e2e | Seed; operator2 opens C in the console; customer1 then customer2 join C | Choose Counter 2, mark customer2 priority, Call next | customer2 is called to Counter 2 |
+| TEST-F12-06b | AC-F12-06 | e2e | One busy counter on a two-counter queue | Open `/display/<id>` | The line names that counter |
 
 TDD: TEST-F12-02, TEST-F12-04 and TEST-F12-08 are committed failing before each part's implementation; failing and passing output with commit IDs goes in the PRs.
 
@@ -132,7 +133,7 @@ TDD: TEST-F12-02, TEST-F12-04 and TEST-F12-08 are committed failing before each 
 - SRS: BR-05 text updated to "per counter", D-08 retired, Q-04 resolved by team decision (section 9); G-02 marked resolved; F-03 matrix and traceability rows (FR-18, FR-19, BR-05, BR-14) updated.
 - Reviewer ran two counters by hand and saw two customers called at once, and a `COUNTER_BUSY` on a busy counter.
 
-## 8. Status at Deliverable 2
+## 8. Status
 
 | Part | Status | Target |
 |---|---|---|

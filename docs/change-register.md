@@ -16,8 +16,8 @@ On the candidate `v0.2.0-rc1` the Sprint 1 Playwright journeys (`e2e/tests/custo
 |---|---|---|---|---|---|---|
 | #58 | Lab 6 UAT (ClaimFlow team) | API error shape, FR-all / F-03 conventions: unknown `/api/*` returned HTML instead of the JSON error shape | Defect: fix | **Resolved** | PR #60, release PR #62, `main` `253b80e`, revision `qms-00007-zqx` | Pass: `server/tests/api/apiNotFound.test.ts` (5 tests) in the full run on `v0.2.0-rc1` |
 | #55 | Lab 6 UAT | FR-16 / F-08b: the console lost the selected queue on reload | Accepted as a minor limitation for Sprint 1, then fixed in Sprint 2 by F-10 | **Resolved** | F-10 PR #75, tag `v0.2.0-sprint2` (`e82aaab`), revision `qms-00008-mg9` | Pass: TEST-F10-09 (reload keeps `?queue=<id>`, bad values fall back); issue closed with a retest comment on 24 Nov 2026 |
-| #57 | Lab 6 UAT | NFR-07 / configuration: production CORS falls back to `http://localhost:5173` with credentials | Accepted defect, minor; documented limitation; fix in Sprint 3 | **Remaining** (accepted) | Planned: hardening H-02 (contract merged in #74) | Not yet retested. The deployed behaviour is unchanged on `qms-00009-h99` |
-| #56 | Lab 6 UAT | NFR-01 / security headers missing, `X-Powered-By: Express` | Enhancement outside the Sprint 1 scope; fix in Sprint 3 | **Remaining** | Planned: hardening H-01 (contract merged in #74) | Not yet retested |
+| #57 | Lab 6 UAT | NFR-07 / configuration: production CORS falls back to `http://localhost:5173` with credentials | Accepted defect, minor; fix in Sprint 3 | **Resolved in code** | H-02, PR #87 | Pass: TEST-H02-01, TEST-H02-02. Deployed check after the release |
+| #56 | Lab 6 UAT | NFR-01 / security headers missing, `X-Powered-By: Express` | Enhancement; fix in Sprint 3 | **Resolved in code** | H-01, PR #87 | Pass: TEST-H01-01, TEST-H01-02. Deployed check after the release |
 | #59 | Lab 6 UAT result | Whole Sprint 1 release | The partner team decided: accepted with documented minor limitations | **Accepted** | Lab 6 baseline `253b80e` | n/a |
 
 ## 3. Known gaps from Sprint 1 (`docs/sprints/sprint-1/known-gaps.md`)
@@ -25,15 +25,15 @@ On the candidate `v0.2.0-rc1` the Sprint 1 Playwright journeys (`e2e/tests/custo
 | ID | Gap | Affected requirement / feature | Decision | Status | Fix or change release | Re-test outcome |
 |---|---|---|---|---|---|---|
 | G-01 | No cancel or no-show: a called customer who never arrives blocks the counter | FR-14, BR-05 / F-06 | Build in Sprint 2 | **Resolved** | F-09 PR #73, `v0.2.0-sprint2` | Pass: TEST-F09-06 (no-show frees the counter, next call succeeds), TEST-F09-13 (e2e) |
-| G-02 | BR-05 enforced by the row lock only, not by an index | BR-05 / F-06 | Index per counter with F-12 | **Resolved** (F-12a, final version pending the release) | F-12a, partial unique index `QueueEntry_one_active_per_counter` | Pass: TEST-F12-04 on `44a4470` |
-| G-03 | No login rate limit | NFR-01 / F-02 | Sprint 3 hardening | **Remaining** | Planned: H-03 | Planned: TEST-H03-01..04 |
-| G-04 | Expired sessions deleted only when seen | NFR-05 / F-02 | Sprint 3 cleanup | **Remaining** | Planned: H-04 | Planned: TEST-H04-01, TEST-H04-02 |
+| G-02 | BR-05 enforced by the row lock only, not by an index | BR-05 / F-06 | Index per counter with F-12 | **Resolved** | F-12a PR #89 | Pass: TEST-F12-04 |
+| G-03 | No login rate limit | NFR-01 / F-02 | Sprint 3 hardening | **Resolved** | H-03 PR #87 | Pass: TEST-H03-01..04 |
+| G-04 | Expired sessions deleted only when seen | NFR-05 / F-02 | Sprint 3 cleanup | **Resolved** | H-04 PR #87 | Pass: TEST-H04-01, TEST-H04-02 |
 | G-05 | The slow-network loading-state check is manual and not recorded | NFR-08 / F-08b | Record with a screenshot | **Remaining** | Planned, 9 Dec | TEST-F08b-03b not yet recorded |
 | G-06 | GitHub Actions could not start (billing lock), so no CI | NFR-09 / R-DEP | Build CI in Lab 5 | **Resolved** | Lab 5: workflow `CI & Docker Build` | Pass: run `45411143732` on release PR #78 is green; it also gates PRs |
 | G-07 | FR-12 delivered as an API only, no display page | FR-12, FR-17 / F-07 | Sprint 2, F-11 | **Resolved** | F-11 PR #72, `v0.2.0-sprint2` | Pass: TEST-F11-01..06 |
 | G-08 | Demo accounts share one development password | NFR-07 | Per-environment secret in Lab 5 | **Resolved for the cloud** (a generated secret `qms-seed-password`), **remaining for local development** (documented demo password) | Lab 5 | Local password is dev-only and documented in the README |
-| G-09 | The `Secure` cookie flag in production is designed but not covered by a test | NFR-01 / F-02 | Check on the deployed URL | **Remaining** | Not yet checked | Not retested |
-| G-10 | The 10 s default refresh is not timed by any test | NFR-08 | Add a timing check | **Remaining** | Planned: TEST-H06-03 | Planned |
+| G-09 | The `Secure` cookie flag in production is designed but not covered by a test | NFR-01 / F-02 | Check on the deployed URL | **Resolved** | PR #91 | Pass: TEST-F02-07 |
+| G-10 | The 10 s default refresh is not timed by any test | NFR-08 | Add a timing check | **Resolved** | H-06 PR #87 | Pass: TEST-H06-03 |
 | G-11 | `GET /api/me/entries?status=<other>` returns all entries instead of 400 | FR-06 / F-05 | Allowed by the contract; harmless | **Accepted** | none | n/a |
 
 ## 4. Reports we filed on the partner product (ClaimFlow, Lab 6)
@@ -67,10 +67,10 @@ The full text, the triage and our retest comments are in the Lab 6 report (Appen
 | 25 Nov 2026 | SRS 0.3, features 0.2, system SDS 0.3, traceability 0.2 | Deliverable 2 baseline | PR #80 |
 | 26 Nov 2026 | **CR-01 waiting limit on join**: changes the Sprint 1 join rule (FR-05, AC-F04-02); new BR-15, 409 `QUEUE_FULL`, additive column `Queue.maxWaiting`; four old assertions gain a response field (listed in the contract section 4.2) | Lab 7 maintenance change; approved by both team members (no TA approval needed per the Lab 7 announcement) | #82, `docs/maintenance/cr-01-queue-capacity.md` |
 
-## 6. Open items for Lab 7 and the final release
+## 6. Open items
 
 | Item | Plan |
 |---|---|
-| Lab 7 maintenance change | CR-01 (#82): contract in this PR; code, release `v0.3.0-lab7` and deployment to follow |
-| Retest of #56 and #57 on the deployed URL | After hardening H-01 and H-02 |
-| Final UAT retests and the final video | By 13 Dec |
+| G-05 manual loading-state check | Not recorded; NFR-08 stays Partial |
+| #56 and #57 on the deployed URL | Check after `v1.0.0` is released; result in the Final Delivery report |
+| Deployed performance run (TEST-H06-02) | After the release; reads only |

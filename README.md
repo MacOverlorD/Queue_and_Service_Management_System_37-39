@@ -81,7 +81,17 @@ npm run dev:client    # http://localhost:5173
 npm test               # Vitest against the queue_test database (migrates it, then resets and reseeds per test file)
 npm run build:server
 npm run build:client
+npm --prefix server run test:coverage   # fails below 80% line coverage
 ```
+
+Checks against a running service (no credentials are printed):
+
+```bash
+BASE_URL=http://localhost:3000 SEED_PASSWORD=... bash server/scripts/access-check.sh   # run on freshly seeded data
+(cd server && DATABASE_URL=<test database> npx tsx scripts/perf-check.ts)             # p95 with 200 active entries
+```
+
+Optional settings are listed in `.env.example`: `LOGIN_MAX_ATTEMPTS` and `LOGIN_WINDOW_MINUTES` (login rate limit), `CLIENT_ORIGIN` (production CORS is off without it) and `APP_VERSION` (shown by `/api/health`).
 
 Tests never touch the development database: the test helper refuses to wipe any database whose name does not contain `test`.
 
@@ -103,5 +113,5 @@ The partial unique index `QueueEntry_one_active_per_customer_queue` (one active 
 ## Branches
 
 - `main`: released baseline, changed only by a reviewed release PR.
-- `sprint1-staging`: Sprint 1 integration branch, target of feature PRs.
-- `feature/F-0X-name`, `fix/name`: work branches cut from `sprint1-staging`.
+- `sprint1-staging` .. `sprint3-staging`: integration branches, targets of feature PRs.
+- `feature/F-0X-name`, `fix/name`: work branches cut from the current staging branch.
