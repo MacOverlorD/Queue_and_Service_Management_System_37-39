@@ -50,7 +50,7 @@ describe("TEST-F12-11 / AC-F12-11: the F-12a migration keeps existing data", () 
   test("every queue gets Counter 1; CALLED/SERVING entries are at it; numbers and statuses do not change", async () => {
     const all = readdirSync(join(serverDir, "prisma/migrations")).filter((m) => /^\d/.test(m)).sort();
     expect(all).toContain(F12_MIGRATION);
-    deploy(all.filter((m) => m !== F12_MIGRATION)); // the database as at v0.2.0-rc1
+    deploy(all.filter((m) => m < F12_MIGRATION)); // the database as at v0.2.0-rc1 (F-12b and later come after F-12a)
 
     await scratch.$executeRawUnsafe(`INSERT INTO "User" (name, email, "passwordHash", role) VALUES
       ('Op', 'op@example.test', 'x', 'OPERATOR'), ('C1', 'c1@example.test', 'x', 'CUSTOMER'), ('C2', 'c2@example.test', 'x', 'CUSTOMER'),

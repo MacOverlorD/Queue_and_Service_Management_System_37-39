@@ -62,3 +62,30 @@ test("TEST-F12-12a / AC-F12-12: the operator picks Counter 2 in the console and 
   await page.getByLabel("Counter").selectOption({ label: "Counter 1" });
   await expect(serving).toContainText("#1 Customer Three");
 });
+
+// F-12b contract: TEST-F12-12 / AC-F12-12.
+test("TEST-F12-12 / AC-F12-12: the operator chooses a counter, marks a waiting customer as priority, and that customer is called first", async ({ page, request }) => {
+  await resetDb();
+  await loginApi(request, "operator2@example.test");
+  const c = (await (await request.get(`${API}/api/operator/queues`)).json()).queues[0];
+  await request.patch(`${API}/api/queues/${c.id}`, { data: { isOpen: true } });
+  for (const email of ["customer1@example.test", "customer2@example.test"]) {
+    await loginApi(request, email);
+    expect((await request.post(`${API}/api/queues/${c.id}/entries`)).status()).toBe(201);
+  }
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("operator2@example.test");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL(/\/operator$/);
+  await page.getByLabel("Counter").selectOption({ label: "Counter 2" });
+
+  const waiting = page.getByRole("list", { name: "Waiting list" });
+  await waiting.getByRole("listitem").filter({ hasText: "Customer Two" }).getByRole("button", { name: "Mark priority" }).click();
+  await expect(waiting.getByRole("listitem").filter({ hasText: "Customer Two" })).toContainText("Priority");
+
+  await page.getByRole("button", { name: "Call next" }).click();
+  const serving = page.getByRole("region", { name: "Now serving" });
+  await expect(serving).toContainText("#3 Customer Two"); // customer2 is #3 (seeded #1, customer1 #2) and goes before #2
+});

@@ -12,6 +12,11 @@ enum Role {
   OPERATOR
 }
 
+enum EntryPriority {
+  NORMAL
+  PRIORITY
+}
+
 enum EntryStatus {
   WAITING
   CALLED
@@ -34,6 +39,7 @@ model User {
   entries        QueueEntry[]    @relation("EntryCustomer")
   handledEntries QueueEntry[]    @relation("EntryOperator")
   events         EntryEvent[]
+  markedPriority QueueEntry[]    @relation("EntryPriorityMarker")
 }
 
 model Session {
@@ -88,24 +94,28 @@ model OperatorQueue {
 // The partial unique index that allows only one active entry per customer and queue (D-13)
 // is created with raw SQL in the first migration because Prisma cannot express it.
 model QueueEntry {
-  id                  Int         @id @default(autoincrement())
+  id                  Int           @id @default(autoincrement())
   queueId             Int
   customerId          Int
   number              Int
-  status              EntryStatus @default(WAITING)
-  createdAt           DateTime    @default(now())
+  status              EntryStatus   @default(WAITING)
+  createdAt           DateTime      @default(now())
   calledAt            DateTime?
   servingAt           DateTime?
   completedAt         DateTime?
   handledByOperatorId Int?
   // F-12a: counter the entry was called to; kept after the entry is final.
   counterId           Int?
+  // F-12b: operator-marked priority (BR-14) and who marked it.
+  priority            EntryPriority @default(NORMAL)
+  priorityMarkedById  Int?
 
-  queue     Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
-  counter   Counter?     @relation(fields: [counterId], references: [id])
-  customer  User         @relation("EntryCustomer", fields: [customerId], references: [id])
-  operator  User?        @relation("EntryOperator", fields: [handledByOperatorId], references: [id])
-  events    EntryEvent[]
+  queue          Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  counter        Counter?     @relation(fields: [counterId], references: [id])
+  priorityMarker User?        @relation("EntryPriorityMarker", fields: [priorityMarkedById], references: [id])
+  customer       User         @relation("EntryCustomer", fields: [customerId], references: [id])
+  operator       User?        @relation("EntryOperator", fields: [handledByOperatorId], references: [id])
+  events         EntryEvent[]
 
   @@unique([queueId, number])
   @@index([customerId])
