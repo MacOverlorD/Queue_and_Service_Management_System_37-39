@@ -27,7 +27,8 @@ COPY --from=server-builder /app/server/node_modules ./node_modules
 COPY --from=server-builder /app/server/dist ./dist
 COPY --from=server-builder /app/server/prisma ./prisma
 COPY --from=client-builder /app/client/dist /app/client/dist
-ENV NODE_ENV=production PORT=3000
+ARG APP_VERSION=dev
+ENV NODE_ENV=production PORT=3000 APP_VERSION=$APP_VERSION
 EXPOSE 3000
 USER node
 CMD ["node", "dist/src/index.js"]

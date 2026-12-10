@@ -134,3 +134,4 @@ Data: no schema change (H-04 only deletes rows). UI: no change, except that the 
 |---|---|---|
 | 24 Nov 2026 | First version | Deliverable 2, Sprint 3 contract |
 | 24 Nov 2026 | H-03 keys on the real client IP (`trust proxy` 1, AC-H03-04, TEST-H03-04); H-04 timer only in `index.ts`; H-05 threshold is on the total | Review of #74 by MacOverlorD |
+| 10 Dec 2026 | H-01..H-04 and H-06 delivered in one PR with RED then GREEN commits, instead of one PR per item. `/api/health` also returns `version` (commit SHA from the image build), so the TEST-F01-01 assertion now includes it. The H-06 script measures all four operations only on a local test database; against the deployed URL it is read only (display, and list with an operator account). | Final Delivery, same-day schedule |

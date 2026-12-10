@@ -28,7 +28,7 @@ describe("TEST-F01-01 / AC-F01-01: migrated and seeded DB serves health", () => 
   test("GET /api/health returns ok and the seed is present", async () => {
     const res = await request(createApp(prisma)).get("/api/health");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: "ok", db: "up" });
+    expect(res.body).toEqual({ status: "ok", db: "up", version: "dev" });
     const c = await counts();
     expect(c.users).toBe(6);
     expect(c.queues).toBe(3);

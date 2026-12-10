@@ -131,7 +131,7 @@ jobs:
         run: |
           npm ci
           npx prisma generate
-          npm test
+          npm run test:coverage
 
       # ------------------------------------------------------------------------
       # 5. Frontend: install -> production build (the client has no unit tests)
