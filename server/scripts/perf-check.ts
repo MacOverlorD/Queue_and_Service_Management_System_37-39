@@ -88,7 +88,7 @@ async function local(): Promise<boolean> {
   };
 
   try {
-    const queue = await prisma.queue.create({ data: { name: TAG, serviceName: "Performance check" } });
+    const queue = await prisma.queue.create({ data: { name: TAG, serviceName: "Performance check", counters: { create: { name: "Counter 1" } } } });
     queueId = queue.id;
     const operator = await user("OPERATOR", 0);
     await prisma.operatorQueue.create({ data: { userId: operator.id, queueId: queue.id } });

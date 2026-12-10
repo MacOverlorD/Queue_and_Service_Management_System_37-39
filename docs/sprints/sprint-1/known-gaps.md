@@ -19,3 +19,7 @@ Recorded honestly for Deliverable 1. Nothing here is hidden by a skipped or weak
 Platforms verified: macOS (TauForge, clean clone) and Windows 11 with Docker Desktop (MacOverlorD, clean clone). Linux is not verified.
 
 Later-sprint requirements (FR-13..FR-20, BR-12..BR-14, NFR-09..NFR-11) are allocated in `docs/traceability.md` and are not started.
+
+## Status at Final Delivery (10 Dec 2026)
+
+G-01, G-02, G-03, G-04, G-06, G-07, G-09 and G-10 are resolved; G-08 is resolved for the cloud; G-05 is open; G-11 is accepted. Details and tests are in `docs/change-register.md`.
